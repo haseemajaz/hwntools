@@ -1,0 +1,26 @@
+{
+  "files": [
+    {
+      "details": [
+        "text environment, 7 variables",
+        "bootcmd=ext4load mmc 0:1 ${loadaddr} image.itb; bootm ${loadaddr}#conf-1",
+        "bootdelay=-2",
+        "bootargs=root=/dev/mmcblk0p2 ro rootwait quiet"
+      ],
+      "findings": [],
+      "kind": "uboot-env",
+      "path": "/tmp/hwn-rec/bootlint/hardened-uboot-env.txt"
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "errors": 0,
+    "high": 0,
+    "info": 0,
+    "low": 0,
+    "medium": 0,
+    "total": 0
+  },
+  "tool": "bootlint",
+  "version": "0.1.0"
+}

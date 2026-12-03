@@ -1,0 +1,5 @@
+command: mcpwarden scan source/py config/vscode_mcp.jsonc --json --min-severity medium --ignore MCP002
+cwd: /tmp/hwn-rec/mcpwarden
+exit_code: 0
+binary: mcpwarden 0.1.0 (built from local repo, cargo build --release)
+fixture: copies of mcpwarden tests/fixtures/* and examples/* in /tmp/hwn-rec/mcpwarden; paths in JSON are relative because cwd=/tmp/hwn-rec/mcpwarden

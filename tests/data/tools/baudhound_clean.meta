@@ -1,0 +1,5 @@
+command: baudhound /tmp/hwn-rec/baudhound/quiet.sr --json
+cwd: /tmp/hwn-rec/baudhound
+exit_code: 0
+binary: baudhound 0.1.0 (built from local repo, cargo build --release)
+capture_generated_with: baudhound gen -o /tmp/hwn-rec/baudhound/quiet.sr --text 'hello world, nothing interesting here'

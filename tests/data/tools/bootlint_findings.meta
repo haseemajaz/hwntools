@@ -1,0 +1,5 @@
+command: bootlint /tmp/hwn-rec/bootlint/weak-uboot-env.txt --json --fail-on high
+cwd: /tmp/hwn-rec/bootlint
+exit_code: 1
+binary: bootlint 0.1.0 (built from local repo, cargo build --release)
+fixture: copies of bootlint testdata/ in /tmp/hwn-rec/bootlint

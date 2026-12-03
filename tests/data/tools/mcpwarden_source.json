@@ -1,0 +1,162 @@
+{
+  "findings": [
+    {
+      "evidence": "return subprocess.run(",
+      "location": {
+        "line": 13,
+        "path": "source/py/vuln.py"
+      },
+      "message": "subprocess call with `shell=True`",
+      "rule_id": "MCP101",
+      "rule_name": "command-injection",
+      "severity": "high"
+    },
+    {
+      "evidence": "return os.system(\"ping -c 1 \" + host)",
+      "location": {
+        "line": 23,
+        "path": "source/py/vuln.py"
+      },
+      "message": "non-constant command passed to a shell-backed API (os.system/os.popen/getoutput)",
+      "rule_id": "MCP101",
+      "rule_name": "command-injection",
+      "severity": "high"
+    },
+    {
+      "evidence": "return str(eval(expression))",
+      "location": {
+        "line": 39,
+        "path": "source/py/vuln.py"
+      },
+      "message": "dynamic code evaluation on a non-constant value",
+      "rule_id": "MCP105",
+      "rule_name": "dynamic-code-eval",
+      "severity": "high"
+    },
+    {
+      "evidence": "exec(`git log ${args.ref}`, () => {});",
+      "location": {
+        "line": 11,
+        "path": "source/ts/vuln.ts"
+      },
+      "message": "shell command built by string interpolation is passed to exec()",
+      "rule_id": "MCP101",
+      "rule_name": "command-injection",
+      "severity": "high"
+    },
+    {
+      "evidence": "spawn(\"convert\", [args.file, \"out.png\"], { shell: true });",
+      "location": {
+        "line": 16,
+        "path": "source/ts/vuln.ts"
+      },
+      "message": "process spawned with `shell: true`",
+      "rule_id": "MCP101",
+      "rule_name": "command-injection",
+      "severity": "high"
+    },
+    {
+      "evidence": "const value = eval(args.expr);",
+      "location": {
+        "line": 32,
+        "path": "source/ts/vuln.ts"
+      },
+      "message": "dynamic code evaluation on a non-constant value",
+      "rule_id": "MCP105",
+      "rule_name": "dynamic-code-eval",
+      "severity": "high"
+    },
+    {
+      "evidence": "if addr.is_private or addr.is_loopback:",
+      "location": {
+        "line": 11,
+        "path": "source/py/ssrf_guard.py"
+      },
+      "message": "SSRF guard resolves/validates the host separately from the request; a second DNS lookup at connect time allows DNS rebinding",
+      "rule_id": "MCP104",
+      "rule_name": "bypassable-ssrf-guard",
+      "severity": "medium"
+    },
+    {
+      "evidence": "with open(os.path.join(BASE, arguments[\"path\"])) as fh:",
+      "location": {
+        "line": 28,
+        "path": "source/py/vuln.py"
+      },
+      "message": "filesystem path derived from input with no containment check (realpath/startsWith) anywhere in this file",
+      "rule_id": "MCP102",
+      "rule_name": "path-traversal",
+      "severity": "medium"
+    },
+    {
+      "evidence": "return requests.get(url, timeout=10).text",
+      "location": {
+        "line": 34,
+        "path": "source/py/vuln.py"
+      },
+      "message": "outbound request to a non-constant URL and no private-address filtering in this file",
+      "rule_id": "MCP103",
+      "rule_name": "ssrf",
+      "severity": "medium"
+    },
+    {
+      "evidence": "const BLOCKED = [\"localhost\", \"127.0.0.1\", \"169.254.169.254\"];",
+      "location": {
+        "line": 3,
+        "path": "source/ts/ssrf_dns_guard.ts"
+      },
+      "message": "SSRF guard resolves/validates the host separately from the request; a second DNS lookup at connect time allows DNS rebinding",
+      "rule_id": "MCP104",
+      "rule_name": "bypassable-ssrf-guard",
+      "severity": "medium"
+    },
+    {
+      "evidence": "const data = await fs.readFile(path.join(ROOT, args.path), \"utf8\");",
+      "location": {
+        "line": 21,
+        "path": "source/ts/vuln.ts"
+      },
+      "message": "filesystem path derived from input with no containment check (realpath/startsWith) anywhere in this file",
+      "rule_id": "MCP102",
+      "rule_name": "path-traversal",
+      "severity": "medium"
+    },
+    {
+      "evidence": "const res = await fetch(args.url);",
+      "location": {
+        "line": 26,
+        "path": "source/ts/vuln.ts"
+      },
+      "message": "outbound request to a non-constant URL and no private-address filtering in this file",
+      "rule_id": "MCP103",
+      "rule_name": "ssrf",
+      "severity": "medium"
+    },
+    {
+      "evidence": "if (host === \"localhost\" || host.startsWith(\"127.\") || host.startsWith(\"10.\")) {",
+      "location": {
+        "line": 3,
+        "path": "source/ts/ssrf_string_guard.ts"
+      },
+      "message": "SSRF guard compares hostnames/strings; check it also rejects IPv4-mapped IPv6 (::ffff:127.0.0.1), alternate IP notations and names that resolve to internal addresses",
+      "rule_id": "MCP104",
+      "rule_name": "bypassable-ssrf-guard",
+      "severity": "low"
+    }
+  ],
+  "summary": {
+    "by_severity": {
+      "critical": 0,
+      "high": 6,
+      "info": 0,
+      "low": 1,
+      "medium": 6
+    },
+    "configs": [],
+    "source_files": 7,
+    "total": 13
+  },
+  "tool": "mcpwarden",
+  "version": "0.1.0",
+  "warnings": []
+}

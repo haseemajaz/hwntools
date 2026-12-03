@@ -1,0 +1,5 @@
+command: bootlint /tmp/hwn-rec/bootlint/garbage.bin --json
+cwd: /tmp/hwn-rec/bootlint
+exit_code: 2
+binary: bootlint 0.1.0 (built from local repo, cargo build --release)
+fixture: /tmp/hwn-rec/bootlint/garbage.bin = bytes 00 01 02 'garbage'

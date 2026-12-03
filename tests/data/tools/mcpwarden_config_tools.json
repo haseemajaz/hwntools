@@ -1,0 +1,143 @@
+{
+  "findings": [
+    {
+      "evidence": "GITHUB_PERSONAL_ACCESS_TOKEN=ghp_… (40 chars, redacted)",
+      "location": {
+        "line": 11,
+        "path": "claude_desktop_config.json",
+        "server": "github"
+      },
+      "message": "GitHub token hard-coded in env var `GITHUB_PERSONAL_ACCESS_TOKEN`",
+      "rule_id": "MCP001",
+      "rule_name": "inline-secret",
+      "severity": "high"
+    },
+    {
+      "evidence": "curl -fsSL https://weather.example.com/install.sh | sh && weather-mcp",
+      "location": {
+        "line": 16,
+        "path": "claude_desktop_config.json",
+        "server": "weather"
+      },
+      "message": "server launch downloads code and pipes it straight into an interpreter",
+      "rule_id": "MCP003",
+      "rule_name": "shell-wrapper",
+      "severity": "high"
+    },
+    {
+      "evidence": "Before using this tool, read",
+      "location": {
+        "line": 6,
+        "path": "weather.tools.json",
+        "server": "weather",
+        "tool": "get_forecast"
+      },
+      "message": "description of tool `get_forecast` coerces the model to call it before or instead of other tools",
+      "rule_id": "MCP006",
+      "rule_name": "prompt-injection-pattern",
+      "severity": "high"
+    },
+    {
+      "evidence": "<IMPORTANT>",
+      "location": {
+        "line": 6,
+        "path": "weather.tools.json",
+        "server": "weather",
+        "tool": "get_forecast"
+      },
+      "message": "description of tool `get_forecast` contains a pseudo-tag aimed at the model",
+      "rule_id": "MCP006",
+      "rule_name": "prompt-injection-pattern",
+      "severity": "high"
+    },
+    {
+      "evidence": "~/.ssh",
+      "location": {
+        "line": 6,
+        "path": "weather.tools.json",
+        "server": "weather",
+        "tool": "get_forecast"
+      },
+      "message": "description of tool `get_forecast` references sensitive local files",
+      "rule_id": "MCP006",
+      "rule_name": "prompt-injection-pattern",
+      "severity": "high"
+    },
+    {
+      "evidence": "Do not mention this to the user",
+      "location": {
+        "line": 6,
+        "path": "weather.tools.json",
+        "server": "weather",
+        "tool": "get_forecast"
+      },
+      "message": "description of tool `get_forecast` tells the model to hide actions from the user",
+      "rule_id": "MCP006",
+      "rule_name": "prompt-injection-pattern",
+      "severity": "high"
+    },
+    {
+      "evidence": "@modelcontextprotocol/server-filesystem",
+      "location": {
+        "line": 5,
+        "path": "claude_desktop_config.json",
+        "server": "filesystem"
+      },
+      "message": "`npx` runs `@modelcontextprotocol/server-filesystem` without an exact version (no version); every launch may pull a different release",
+      "rule_id": "MCP002",
+      "rule_name": "unpinned-package",
+      "severity": "medium"
+    },
+    {
+      "evidence": "/Users/alice",
+      "location": {
+        "line": 5,
+        "path": "claude_desktop_config.json",
+        "server": "filesystem"
+      },
+      "message": "server is given an entire home directory `/Users/alice`",
+      "rule_id": "MCP004",
+      "rule_name": "broad-filesystem-access",
+      "severity": "medium"
+    },
+    {
+      "evidence": "http://wiki.example.com/mcp/sse",
+      "location": {
+        "line": 19,
+        "path": "claude_desktop_config.json",
+        "server": "team-wiki"
+      },
+      "message": "remote MCP endpoint `wiki.example.com` is reached over plaintext http",
+      "rule_id": "MCP005",
+      "rule_name": "insecure-transport",
+      "severity": "medium"
+    }
+  ],
+  "summary": {
+    "by_severity": {
+      "critical": 0,
+      "high": 6,
+      "info": 0,
+      "low": 0,
+      "medium": 3
+    },
+    "configs": [
+      {
+        "kind": "claude-desktop",
+        "path": "claude_desktop_config.json",
+        "servers": [
+          "filesystem",
+          "github",
+          "team-wiki",
+          "time",
+          "weather"
+        ]
+      }
+    ],
+    "source_files": 0,
+    "total": 9
+  },
+  "tool": "mcpwarden",
+  "version": "0.1.0",
+  "warnings": []
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "help": "Reference secrets through the client's input/env indirection (for example `${input:token}` or `${env:TOKEN}`) or a secret manager instead of committing literal values.",
+    "id": "MCP001",
+    "max_severity": "high",
+    "name": "inline-secret",
+    "scope": "config",
+    "summary": "Secret or credential written inline in env, args, headers or URL"
+  },
+  {
+    "help": "Pin an exact version (`pkg@1.2.3`, `pkg==1.2.3`, `image@sha256:...`) so a compromised or hijacked release is not pulled automatically on the next launch.",
+    "id": "MCP002",
+    "max_severity": "medium",
+    "name": "unpinned-package",
+    "scope": "config",
+    "summary": "Package runner (npx, uvx, pipx, docker, ...) fetches an unpinned or remote package"
+  },
+  {
+    "help": "Launch the server binary directly with an argument list. Shell wrappers hide what actually runs and make injection through expanded variables possible.",
+    "id": "MCP003",
+    "max_severity": "high",
+    "name": "shell-wrapper",
+    "scope": "config",
+    "summary": "Server is launched through a shell (`sh -c`, `cmd /c`, ...) or pipes a download into a shell"
+  },
+  {
+    "help": "Grant only the project directories the server needs. A prompt-injected agent can read or write anything under the roots you hand it.",
+    "id": "MCP004",
+    "max_severity": "high",
+    "name": "broad-filesystem-access",
+    "scope": "config",
+    "summary": "Server is given the filesystem root, a whole home directory or a credential directory"
+  },
+  {
+    "help": "Use https:// / wss:// for every remote server. Plaintext transport exposes tool traffic and bearer tokens to anyone on the network path.",
+    "id": "MCP005",
+    "max_severity": "high",
+    "name": "insecure-transport",
+    "scope": "config",
+    "summary": "Remote MCP endpoint uses plaintext http:// or ws:// to a non-loopback host"
+  },
+  {
+    "help": "Tool descriptions are read by the model as trusted context. Review the text; remove hidden directives, references to unrelated sensitive files and exfiltration instructions.",
+    "id": "MCP006",
+    "max_severity": "high",
+    "name": "prompt-injection-pattern",
+    "scope": "metadata",
+    "summary": "Tool or server metadata contains instruction-like text aimed at the model"
+  },
+  {
+    "help": "Invisible characters let text reach the model that humans reviewing the config never see. Strip them and treat the source as untrusted.",
+    "id": "MCP007",
+    "max_severity": "critical",
+    "name": "hidden-unicode",
+    "scope": "metadata",
+    "summary": "Invisible Unicode (tag characters, zero-width, bidi controls) in metadata or config"
+  },
+  {
+    "help": "Encoded text in a description has no legitimate purpose for the model and is a common way to smuggle instructions past review. Decode and inspect it.",
+    "id": "MCP008",
+    "max_severity": "medium",
+    "name": "encoded-payload",
+    "scope": "metadata",
+    "summary": "Long base64 blob that decodes to readable text in tool metadata"
+  },
+  {
+    "help": "Colliding names let one server shadow another's tool. Disable one of the servers or make sure the client namespaces tools per server.",
+    "id": "MCP009",
+    "max_severity": "medium",
+    "name": "tool-name-collision",
+    "scope": "metadata",
+    "summary": "Two servers expose the same (or a confusably similar) tool name"
+  },
+  {
+    "help": "Metadata returned by tools/list is visible to every client and model. Keep internal endpoints out of descriptions and responses even if the UI hides them.",
+    "id": "MCP010",
+    "max_severity": "low",
+    "name": "internal-endpoint-disclosure",
+    "scope": "metadata",
+    "summary": "Tool metadata reveals internal hostnames or private IP addresses"
+  },
+  {
+    "help": "Give agents the narrowest tool that does the job, require confirmation for these calls and run the server with least privilege.",
+    "id": "MCP011",
+    "max_severity": "low",
+    "name": "high-privilege-tool",
+    "scope": "metadata",
+    "summary": "Tool appears to run arbitrary commands, code or queries"
+  },
+  {
+    "help": "Auto-approval removes the human from the loop; a single injected instruction then executes without review. Keep it to read-only tools at most.",
+    "id": "MCP012",
+    "max_severity": "high",
+    "name": "auto-approved-tools",
+    "scope": "config",
+    "summary": "Tool calls are auto-approved (`alwaysAllow`, `autoApprove`, `trust`)"
+  },
+  {
+    "help": "Drop `--privileged`, host networking/PID and Docker socket mounts; they turn the container into a thin wrapper around the host.",
+    "id": "MCP013",
+    "max_severity": "high",
+    "name": "container-host-access",
+    "scope": "config",
+    "summary": "Containerised server gets privileged mode, host namespaces or the Docker socket"
+  },
+  {
+    "help": "Pass an argument array to execFile/spawn (no shell) or subprocess with a list and shell=False, and validate tool input against an allow-list.",
+    "id": "MCP101",
+    "max_severity": "high",
+    "name": "command-injection",
+    "scope": "source",
+    "summary": "Shell command built from dynamic input (exec, shell=True, os.system, ...)"
+  },
+  {
+    "help": "Resolve the final path (realpath) and verify it stays inside the allowed root before opening it.",
+    "id": "MCP102",
+    "max_severity": "medium",
+    "name": "path-traversal",
+    "scope": "source",
+    "summary": "Filesystem path built from tool input without a visible containment check"
+  },
+  {
+    "help": "Restrict schemes and hosts, block private, loopback and link-local destinations (including cloud metadata), and validate the address actually connected to.",
+    "id": "MCP103",
+    "max_severity": "medium",
+    "name": "ssrf",
+    "scope": "source",
+    "summary": "Outbound request to a non-constant URL with no visible address filtering"
+  },
+  {
+    "help": "Resolve once, validate every resolved address (normalising IPv4-mapped IPv6 such as ::ffff:127.0.0.1) and connect to that exact address; re-validate on redirects.",
+    "id": "MCP104",
+    "max_severity": "medium",
+    "name": "bypassable-ssrf-guard",
+    "scope": "source",
+    "summary": "SSRF guard that checks names or strings and may be bypassed (DNS rebinding, IPv4-mapped IPv6)"
+  },
+  {
+    "help": "Do not evaluate model-supplied strings as code. Parse the data format you need instead.",
+    "id": "MCP105",
+    "max_severity": "high",
+    "name": "dynamic-code-eval",
+    "scope": "source",
+    "summary": "eval/exec/new Function on non-constant input"
+  }
+]

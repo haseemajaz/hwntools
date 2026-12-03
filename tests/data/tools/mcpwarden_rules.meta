@@ -1,0 +1,4 @@
+command: mcpwarden rules --json
+cwd: /tmp/hwn-rec/mcpwarden
+exit_code: 0
+binary: mcpwarden 0.1.0 (built from local repo, cargo build --release)

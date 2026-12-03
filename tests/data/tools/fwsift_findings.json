@@ -1,0 +1,139 @@
+{
+  "components": [
+    {
+      "cpe": "cpe:2.3:a:busybox:busybox:1.24.1:*:*:*:*:*:*:*",
+      "kind": "application",
+      "name": "busybox",
+      "paths": [
+        "/bin/busybox"
+      ],
+      "purl": "pkg:generic/busybox@1.24.1",
+      "version": "1.24.1"
+    },
+    {
+      "cpe": "cpe:2.3:o:linux:linux_kernel:4.4.60:*:*:*:*:*:*:*",
+      "kind": "operating-system",
+      "name": "linux",
+      "paths": [
+        "/lib/modules/4.4.60"
+      ],
+      "purl": "pkg:generic/linux@4.4.60",
+      "version": "4.4.60"
+    }
+  ],
+  "findings": [
+    {
+      "evidence": "root::...",
+      "line": 1,
+      "message": "account 'root' has an empty password field",
+      "path": "/etc/shadow",
+      "rule_id": "CRED-001",
+      "severity": "critical",
+      "title": "Account without password"
+    },
+    {
+      "evidence": "-----BEGIN PRIVATE KEY-----",
+      "line": 1,
+      "message": "PRIVATE KEY found",
+      "path": "/etc/lighttpd/server.pem",
+      "rule_id": "KEY-001",
+      "severity": "high",
+      "title": "Private key embedded in firmware"
+    },
+    {
+      "evidence": "AKIA***[20 chars]",
+      "line": 1,
+      "message": "AWS access key id",
+      "path": "/etc/cloud.conf",
+      "rule_id": "KEY-003",
+      "severity": "high",
+      "title": "API token or cloud credential"
+    },
+    {
+      "evidence": "/usr/sbin/telnetd &",
+      "line": 3,
+      "message": "telnet daemon started from boot configuration",
+      "path": "/etc/init.d/rcS",
+      "rule_id": "SVC-001",
+      "severity": "high",
+      "title": "Telnet daemon started at boot"
+    },
+    {
+      "evidence": "ttyS0::respawn:-/bin/sh",
+      "line": 2,
+      "message": "inittab spawns a shell without authentication on ttyS0 (respawn)",
+      "path": "/etc/inittab",
+      "rule_id": "SVC-006",
+      "severity": "high",
+      "title": "Serial console shell without authentication"
+    },
+    {
+      "evidence": "busybox 1.24.1",
+      "message": "busybox 1.24.1 is older than the 2026-12 baseline (1.36.0 (2023-01)); run with --osv for CVE data",
+      "path": "/bin/busybox",
+      "rule_id": "COMP-001",
+      "severity": "medium",
+      "title": "Component older than baseline"
+    },
+    {
+      "evidence": "linux 4.4.60",
+      "message": "linux 4.4.60 is older than the 2026-12 baseline (oldest maintained LTS series 5.10); run with --osv for CVE data",
+      "path": "/lib/modules/4.4.60",
+      "rule_id": "COMP-001",
+      "severity": "medium",
+      "title": "Component older than baseline"
+    },
+    {
+      "evidence": "wget -O /tmp/fw http://fw.example.invalid/latest.bin",
+      "line": 2,
+      "message": "download over cleartext protocol (http://fw.example.invalid/latest.bin)",
+      "path": "/usr/sbin/fw_update.sh",
+      "rule_id": "UPD-001",
+      "severity": "medium",
+      "title": "Download over cleartext protocol"
+    },
+    {
+      "evidence": "mtd write /tmp/fw firmware",
+      "line": 3,
+      "message": "script writes to flash but contains no recognisable signature verification (checksums such as md5sum do not count)",
+      "path": "/usr/sbin/fw_update.sh",
+      "rule_id": "UPD-003",
+      "severity": "medium",
+      "title": "Firmware flashed without apparent signature check"
+    }
+  ],
+  "hardening": {
+    "canary": 0,
+    "elf_files": 0,
+    "executables": 0,
+    "libraries": 0,
+    "nx": 0,
+    "pie": 0,
+    "relro_full": 0,
+    "relro_partial": 0,
+    "rpath": 0,
+    "stripped": 0
+  },
+  "image": null,
+  "rootfs": "/private/tmp/hwn-rec/fwsift/vuln-rootfs",
+  "signatures": [],
+  "stats": {
+    "bytes": 467,
+    "directories": 9,
+    "files": 8,
+    "skipped_large": 0,
+    "symlinks": 0,
+    "unreadable": 0
+  },
+  "summary": {
+    "critical": 1,
+    "high": 4,
+    "info": 0,
+    "low": 0,
+    "medium": 4
+  },
+  "tool": {
+    "name": "fwsift",
+    "version": "0.1.0"
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "tool": "baudhound",
+  "version": "0.1.0",
+  "files": [
+    {
+      "path": "/tmp/hwn-rec/baudhound/short.sr",
+      "format": "sigrok .sr",
+      "samplerate": 1000000.0,
+      "duration_s": 0.020885,
+      "channels": [
+        {
+          "index": 0,
+          "name": "D0",
+          "role": "uart-rx",
+          "edges": 24,
+          "idle_high": true,
+          "note": "less traffic than the main UART: likely the target's RX (your keystrokes)",
+          "uart": {
+            "baud": 115200.0,
+            "standard": 115200,
+            "framing": "8N1",
+            "inverted": false,
+            "frames": 4,
+            "framing_errors": 0,
+            "parity_errors": 0,
+            "printable_ratio": 1.0,
+            "phase_error": 0.037919999999999975,
+            "score": 0.6749305942154349,
+            "measured_baud": 115384.61538461539,
+            "nonstandard": false,
+            "bytes": 4,
+            "errors": 0
+          },
+          "candidates": [
+            {
+              "baud": 115200.0,
+              "standard": 115200,
+              "framing": "8N1",
+              "inverted": false,
+              "frames": 4,
+              "framing_errors": 0,
+              "parity_errors": 0,
+              "printable_ratio": 1.0,
+              "phase_error": 0.037919999999999975,
+              "score": 0.6749305942154349
+            },
+            {
+              "baud": 115200.0,
+              "standard": 115200,
+              "framing": "7E1",
+              "inverted": false,
+              "frames": 4,
+              "framing_errors": 0,
+              "parity_errors": 0,
+              "printable_ratio": 1.0,
+              "phase_error": 0.037919999999999975,
+              "score": 0.6749305942154349
+            },
+            {
+              "baud": 115200.0,
+              "standard": 115200,
+              "framing": "8O1",
+              "inverted": false,
+              "frames": 4,
+              "framing_errors": 0,
+              "parity_errors": 0,
+              "printable_ratio": 1.0,
+              "phase_error": 0.037919999999999975,
+              "score": 0.6749305942154349
+            }
+          ],
+          "text": "root"
+        },
+        {
+          "index": 1,
+          "name": "D1",
+          "role": "uart-tx",
+          "edges": 320,
+          "idle_high": true,
+          "uart": {
+            "baud": 115200.0,
+            "standard": 115200,
+            "framing": "8N1",
+            "inverted": false,
+            "frames": 55,
+            "framing_errors": 0,
+            "parity_errors": 0,
+            "printable_ratio": 1.0,
+            "phase_error": 0.039510943396226454,
+            "score": 0.9525868679245282,
+            "measured_baud": 115230.67200337055,
+            "nonstandard": false,
+            "bytes": 55,
+            "errors": 0
+          },
+          "candidates": [
+            {
+              "baud": 115200.0,
+              "standard": 115200,
+              "framing": "8N1",
+              "inverted": false,
+              "frames": 55,
+              "framing_errors": 0,
+              "parity_errors": 0,
+              "printable_ratio": 1.0,
+              "phase_error": 0.039510943396226454,
+              "score": 0.9525868679245282
+            },
+            {
+              "baud": 115200.0,
+              "standard": 115200,
+              "framing": "7E1",
+              "inverted": false,
+              "frames": 55,
+              "framing_errors": 0,
+              "parity_errors": 25,
+              "printable_ratio": 1.0,
+              "phase_error": 0.039510943396226454,
+              "score": 0.7480414133790737
+            },
+            {
+              "baud": 115200.0,
+              "standard": 115200,
+              "framing": "8O1",
+              "inverted": false,
+              "frames": 45,
+              "framing_errors": 30,
+              "parity_errors": 23,
+              "printable_ratio": 0.5333333333333333,
+              "phase_error": 0.043141224489796036,
+              "score": 0.47156386394557803
+            }
+          ],
+          "text": "U-Boot 2020.04\nHit any key to stop autoboot:  1\nlogin: ",
+          "findings": [
+            {
+              "tag": "uboot-banner",
+              "line": 1,
+              "text": "U-Boot 2020.04",
+              "hint": "U-Boot version banner"
+            },
+            {
+              "tag": "uboot-autoboot",
+              "line": 2,
+              "text": "Hit any key to stop autoboot:  1",
+              "hint": "U-Boot autoboot countdown: press a key during it to reach the U-Boot shell"
+            },
+            {
+              "tag": "login-prompt",
+              "line": 3,
+              "text": "login:",
+              "hint": "login prompt: try default credentials"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "D2",
+          "role": "clock",
+          "edges": 2256,
+          "idle_high": false,
+          "note": "bursty clock: SPI SCK or I2C SCL?",
+          "clock": {
+            "frequency_hz": 100000.0,
+            "duty": 0.5,
+            "bursty": true,
+            "regularity": 1.0
+          }
+        }
+      ]
+    }
+  ]
+}

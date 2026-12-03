@@ -1,0 +1,38 @@
+{
+  "components": [],
+  "findings": [],
+  "hardening": {
+    "canary": 0,
+    "elf_files": 0,
+    "executables": 0,
+    "libraries": 0,
+    "nx": 0,
+    "pie": 0,
+    "relro_full": 0,
+    "relro_partial": 0,
+    "rpath": 0,
+    "stripped": 0
+  },
+  "image": null,
+  "rootfs": "/private/tmp/hwn-rec/fwsift/clean-rootfs",
+  "signatures": [],
+  "stats": {
+    "bytes": 4,
+    "directories": 1,
+    "files": 1,
+    "skipped_large": 0,
+    "symlinks": 0,
+    "unreadable": 0
+  },
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "info": 0,
+    "low": 0,
+    "medium": 0
+  },
+  "tool": {
+    "name": "fwsift",
+    "version": "0.1.0"
+  }
+}

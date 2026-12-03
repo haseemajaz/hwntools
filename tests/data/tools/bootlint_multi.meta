@@ -1,0 +1,5 @@
+command: bootlint /tmp/hwn-rec/bootlint/board.dts /tmp/hwn-rec/bootlint/kernel-weak.config --json --fail-on critical
+cwd: /tmp/hwn-rec/bootlint
+exit_code: 0
+binary: bootlint 0.1.0 (built from local repo, cargo build --release)
+fixture: copies of bootlint testdata/ in /tmp/hwn-rec/bootlint

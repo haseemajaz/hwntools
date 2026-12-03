@@ -1,0 +1,129 @@
+{
+  "files": [
+    {
+      "details": [
+        "text environment, 17 variables",
+        "bootcmd=mmc dev 0; if run loadimage; then run mmcboot; else run netboot; fi",
+        "bootdelay=3"
+      ],
+      "findings": [
+        {
+          "evidence": "bootdelay=3",
+          "location": "bootdelay",
+          "message": "Any key on the UART within 3 s stops autoboot and opens the U-Boot shell.",
+          "rule_id": "BL-ENV-001",
+          "severity": "high",
+          "title": "Autoboot can be interrupted without a stop key"
+        },
+        {
+          "evidence": "silent unset",
+          "location": "silent",
+          "message": "silent is not enabled (requires CONFIG_SILENT_CONSOLE).",
+          "rule_id": "BL-ENV-003",
+          "severity": "low",
+          "title": "U-Boot console not silenced"
+        },
+        {
+          "location": ".flags",
+          "message": "No .flags variable restricts which variables may be changed.",
+          "rule_id": "BL-ENV-005",
+          "severity": "low",
+          "title": "No runtime environment access control (.flags)"
+        },
+        {
+          "evidence": "console=ttymxc0,115200",
+          "location": "mmcargs",
+          "message": "Kernel console is routed to serial device 'ttymxc0'.",
+          "rule_id": "BL-CMD-001",
+          "severity": "medium",
+          "title": "Kernel console on a serial UART"
+        },
+        {
+          "evidence": "loglevel=8",
+          "location": "mmcargs",
+          "message": "Verbose or early kernel logging is enabled.",
+          "rule_id": "BL-CMD-006",
+          "severity": "low",
+          "title": "Verbose kernel logging"
+        },
+        {
+          "evidence": "bootz 0x12000000 - 0x18000000",
+          "location": "mmcboot",
+          "message": "Raw kernel/binary boot command: U-Boot does not verify signatures for bootz/booti/go.",
+          "rule_id": "BL-ENV-007",
+          "severity": "medium",
+          "title": "Kernel booted without signature verification"
+        },
+        {
+          "evidence": "console=ttymxc0,115200",
+          "location": "netargs",
+          "message": "Kernel console is routed to serial device 'ttymxc0'.",
+          "rule_id": "BL-CMD-001",
+          "severity": "medium",
+          "title": "Kernel console on a serial UART"
+        },
+        {
+          "evidence": "root=/dev/nfs ip=dhcp nfsroot=192.168.1.10:${nfsroot},v3,tcp",
+          "location": "netargs",
+          "message": "Kernel mounts its root filesystem or configures IP from the network.",
+          "rule_id": "BL-CMD-004",
+          "severity": "medium",
+          "title": "Root filesystem or IP config from the network"
+        },
+        {
+          "evidence": "dhcp 0x12000000 zImage; tftp 0x18000000 board.dtb",
+          "location": "netboot",
+          "message": "Boot flow fetches images over the network.",
+          "rule_id": "BL-ENV-004",
+          "severity": "high",
+          "title": "Network boot command in the boot path"
+        },
+        {
+          "evidence": "bootz 0x12000000 - 0x18000000",
+          "location": "netboot",
+          "message": "Raw kernel/binary boot command: U-Boot does not verify signatures for bootz/booti/go.",
+          "rule_id": "BL-ENV-007",
+          "severity": "medium",
+          "title": "Kernel booted without signature verification"
+        },
+        {
+          "evidence": "bootz 0x12000000",
+          "location": "recovery",
+          "message": "Raw kernel/binary boot command: U-Boot does not verify signatures for bootz/booti/go. (variable is not referenced from bootcmd/preboot, severity lowered)",
+          "rule_id": "BL-ENV-007",
+          "severity": "low",
+          "title": "Kernel booted without signature verification"
+        },
+        {
+          "evidence": "console=ttymxc0,115200",
+          "location": "recovery",
+          "message": "Kernel console is routed to serial device 'ttymxc0'. (variable is not referenced from bootcmd/preboot, severity lowered)",
+          "rule_id": "BL-CMD-001",
+          "severity": "low",
+          "title": "Kernel console on a serial UART"
+        },
+        {
+          "evidence": "init=/bin/sh",
+          "location": "recovery",
+          "message": "init= starts '/bin/sh' instead of the normal init system. (variable is not referenced from bootcmd/preboot, severity lowered)",
+          "rule_id": "BL-CMD-002",
+          "severity": "high",
+          "title": "init replaced with a shell"
+        }
+      ],
+      "kind": "uboot-env",
+      "path": "/tmp/hwn-rec/bootlint/weak-uboot-env.txt"
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "errors": 0,
+    "high": 3,
+    "info": 0,
+    "low": 5,
+    "medium": 5,
+    "total": 13
+  },
+  "tool": "bootlint",
+  "version": "0.1.0"
+}

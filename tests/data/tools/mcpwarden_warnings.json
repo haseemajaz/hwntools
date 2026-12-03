@@ -1,0 +1,42 @@
+{
+  "findings": [
+    {
+      "evidence": "http://mcp.internal.example.com/sse",
+      "location": {
+        "line": 16,
+        "path": "config/vscode_mcp.jsonc",
+        "server": "remote"
+      },
+      "message": "remote MCP endpoint `mcp.internal.example.com` is reached over plaintext http",
+      "rule_id": "MCP005",
+      "rule_name": "insecure-transport",
+      "severity": "medium"
+    }
+  ],
+  "summary": {
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "medium": 1
+    },
+    "configs": [
+      {
+        "kind": "generic",
+        "path": "config/vscode_mcp.jsonc",
+        "servers": [
+          "github",
+          "remote"
+        ]
+      }
+    ],
+    "source_files": 0,
+    "total": 1
+  },
+  "tool": "mcpwarden",
+  "version": "0.1.0",
+  "warnings": [
+    "source/py: no known MCP config files in directory"
+  ]
+}

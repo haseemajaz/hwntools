@@ -56,12 +56,17 @@ class OpenOCD:
     def raw(self, command: str, timeout: float | None = None) -> str:
         """Send a raw TCL command and return OpenOCD's reply (no error checking)."""
         self.sock.settimeout(timeout if timeout is not None else self.timeout)
-        self.sock.sendall(command.encode() + _TERM)
+        try:
+            self.sock.sendall(command.encode() + _TERM)
+        except OSError as exc:
+            raise EOFError(f"OpenOCD connection lost: {exc}") from exc
         while _TERM not in self._buf:
             try:
                 data = self.sock.recv(65536)
             except TimeoutError as exc:
                 raise HwnTimeoutError(f"OpenOCD did not answer {command!r}") from exc
+            except OSError as exc:
+                raise EOFError(f"OpenOCD connection lost: {exc}") from exc
             if not data:
                 raise EOFError("OpenOCD closed the connection")
             self._buf += data

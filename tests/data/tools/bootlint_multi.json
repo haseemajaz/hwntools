@@ -1,0 +1,281 @@
+{
+  "files": [
+    {
+      "details": [
+        "model: Acme Gateway",
+        "compatible: acme,gw, fsl,imx6ull"
+      ],
+      "findings": [
+        {
+          "evidence": "/soc/jtag@21b8000",
+          "location": "/soc/jtag@21b8000",
+          "message": "1 debug node(s) enabled.",
+          "rule_id": "BL-DTB-004",
+          "severity": "medium",
+          "title": "Debug peripheral enabled"
+        },
+        {
+          "evidence": "/soc/serial@2020000",
+          "location": "/soc/serial@2020000",
+          "message": "1 UART node(s) enabled.",
+          "rule_id": "BL-DTB-005",
+          "severity": "low",
+          "title": "Serial UARTs enabled"
+        },
+        {
+          "evidence": "/soc/usb@2184000 (otg)",
+          "location": "/soc/usb@2184000",
+          "message": "USB controller configured for device/OTG mode.",
+          "rule_id": "BL-DTB-007",
+          "severity": "low",
+          "title": "USB controller in device/OTG mode"
+        },
+        {
+          "evidence": "stdout-path = \"serial0:115200n8\"",
+          "location": "/chosen/stdout-path",
+          "message": "Boot console is 'serial0:115200n8'.",
+          "rule_id": "BL-DTB-006",
+          "severity": "low",
+          "title": "stdout-path points at a serial console"
+        },
+        {
+          "evidence": "console=ttymxc0,115200",
+          "location": "/chosen/bootargs",
+          "message": "Kernel console is routed to serial device 'ttymxc0'.",
+          "rule_id": "BL-CMD-001",
+          "severity": "medium",
+          "title": "Kernel console on a serial UART"
+        },
+        {
+          "evidence": "rd.shell",
+          "location": "/chosen/bootargs",
+          "message": "'rd.shell' enables a root debug shell.",
+          "rule_id": "BL-CMD-005",
+          "severity": "high",
+          "title": "Initramfs / systemd debug shell"
+        }
+      ],
+      "kind": "dts",
+      "path": "/tmp/hwn-rec/bootlint/board.dts"
+    },
+    {
+      "details": [
+        "architecture: ARM",
+        "not applicable on ARM: RANDOMIZE_BASE",
+        "hardening score: 28/100 (8/30 checks passed, severity weighted)"
+      ],
+      "findings": [
+        {
+          "evidence": "# CONFIG_STRICT_DEVMEM is not set",
+          "location": "CONFIG_STRICT_DEVMEM",
+          "message": "CONFIG_STRICT_DEVMEM=y (or no /dev/mem at all) prevents raw access to kernel memory.",
+          "rule_id": "BL-KCFG-002",
+          "severity": "medium",
+          "title": "/dev/mem not restricted"
+        },
+        {
+          "evidence": "CONFIG_IO_STRICT_DEVMEM absent, CONFIG_DEVMEM=y",
+          "location": "CONFIG_IO_STRICT_DEVMEM",
+          "message": "CONFIG_IO_STRICT_DEVMEM=y blocks /dev/mem access to MMIO regions claimed by drivers.",
+          "rule_id": "BL-KCFG-003",
+          "severity": "low",
+          "title": "/dev/mem I/O ranges not restricted"
+        },
+        {
+          "evidence": "CONFIG_DEVMEM=y",
+          "location": "CONFIG_DEVMEM",
+          "message": "Production images rarely need /dev/mem; CONFIG_DEVMEM=n removes the interface.",
+          "rule_id": "BL-KCFG-004",
+          "severity": "low",
+          "title": "/dev/mem enabled"
+        },
+        {
+          "evidence": "# CONFIG_MODULE_SIG_FORCE is not set",
+          "location": "CONFIG_MODULE_SIG_FORCE",
+          "message": "CONFIG_MODULE_SIG_FORCE=y (or CONFIG_MODULES=n) stops root from loading arbitrary code into the kernel.",
+          "rule_id": "BL-KCFG-006",
+          "severity": "high",
+          "title": "Unsigned kernel modules can be loaded"
+        },
+        {
+          "evidence": "CONFIG_KGDB=y",
+          "location": "CONFIG_KGDB",
+          "message": "CONFIG_KGDB=y allows kernel debugging over a serial console (kgdboc).",
+          "rule_id": "BL-KCFG-007",
+          "severity": "high",
+          "title": "Kernel debugger (KGDB) built in"
+        },
+        {
+          "evidence": "CONFIG_KGDB_KDB=y",
+          "location": "CONFIG_KGDB_KDB",
+          "message": "CONFIG_KGDB_KDB=y provides an interactive kernel debugger shell on the console.",
+          "rule_id": "BL-KCFG-008",
+          "severity": "medium",
+          "title": "KDB shell built in"
+        },
+        {
+          "evidence": "CONFIG_SECURITY_LOCKDOWN_LSM absent",
+          "location": "CONFIG_SECURITY_LOCKDOWN_LSM",
+          "message": "CONFIG_SECURITY_LOCKDOWN_LSM=y (ideally with LOCK_DOWN_KERNEL_FORCE_*) restricts root from modifying the running kernel.",
+          "rule_id": "BL-KCFG-009",
+          "severity": "medium",
+          "title": "Kernel lockdown not available"
+        },
+        {
+          "evidence": "# CONFIG_STACKPROTECTOR_STRONG is not set",
+          "location": "CONFIG_STACKPROTECTOR_STRONG",
+          "message": "CONFIG_STACKPROTECTOR_STRONG=y (CC_STACKPROTECTOR_STRONG before 4.18) adds stack canaries.",
+          "rule_id": "BL-KCFG-010",
+          "severity": "medium",
+          "title": "Strong stack protector disabled"
+        },
+        {
+          "evidence": "CONFIG_STRICT_MODULE_RWX absent, CONFIG_DEBUG_SET_MODULE_RONX absent, CONFIG_MODULES=y",
+          "location": "CONFIG_STRICT_MODULE_RWX",
+          "message": "CONFIG_STRICT_MODULE_RWX=y applies W^X to loaded modules.",
+          "rule_id": "BL-KCFG-012",
+          "severity": "low",
+          "title": "Module memory not write-protected"
+        },
+        {
+          "evidence": "CONFIG_HARDENED_USERCOPY absent",
+          "location": "CONFIG_HARDENED_USERCOPY",
+          "message": "CONFIG_HARDENED_USERCOPY=y bounds-checks copies between kernel and user space.",
+          "rule_id": "BL-KCFG-013",
+          "severity": "medium",
+          "title": "Hardened usercopy disabled"
+        },
+        {
+          "evidence": "CONFIG_FORTIFY_SOURCE absent",
+          "location": "CONFIG_FORTIFY_SOURCE",
+          "message": "CONFIG_FORTIFY_SOURCE=y detects many buffer overflows in string/memory functions.",
+          "rule_id": "BL-KCFG-014",
+          "severity": "medium",
+          "title": "FORTIFY_SOURCE disabled"
+        },
+        {
+          "evidence": "CONFIG_SLAB_FREELIST_RANDOM absent",
+          "location": "CONFIG_SLAB_FREELIST_RANDOM",
+          "message": "CONFIG_SLAB_FREELIST_RANDOM=y makes heap exploitation less predictable.",
+          "rule_id": "BL-KCFG-015",
+          "severity": "low",
+          "title": "Slab freelist not randomized"
+        },
+        {
+          "evidence": "CONFIG_SLAB_FREELIST_HARDENED absent",
+          "location": "CONFIG_SLAB_FREELIST_HARDENED",
+          "message": "CONFIG_SLAB_FREELIST_HARDENED=y protects slab metadata.",
+          "rule_id": "BL-KCFG-016",
+          "severity": "low",
+          "title": "Slab freelist not hardened"
+        },
+        {
+          "evidence": "CONFIG_INIT_ON_ALLOC_DEFAULT_ON absent",
+          "location": "CONFIG_INIT_ON_ALLOC_DEFAULT_ON",
+          "message": "CONFIG_INIT_ON_ALLOC_DEFAULT_ON=y prevents information leaks from uninitialized memory.",
+          "rule_id": "BL-KCFG-017",
+          "severity": "low",
+          "title": "Heap memory not zeroed on allocation"
+        },
+        {
+          "evidence": "CONFIG_DEBUG_FS=y",
+          "location": "CONFIG_DEBUG_FS",
+          "message": "CONFIG_DEBUG_FS=y exposes driver internals, often including register access.",
+          "rule_id": "BL-KCFG-021",
+          "severity": "low",
+          "title": "debugfs enabled"
+        },
+        {
+          "evidence": "CONFIG_MAGIC_SYSRQ=y",
+          "location": "CONFIG_MAGIC_SYSRQ",
+          "message": "SysRq over the serial console (BREAK) can dump memory/tasks or reboot.",
+          "rule_id": "BL-KCFG-022",
+          "severity": "low",
+          "title": "Magic SysRq enabled"
+        },
+        {
+          "evidence": "CONFIG_SECURITY_DMESG_RESTRICT absent",
+          "location": "CONFIG_SECURITY_DMESG_RESTRICT",
+          "message": "CONFIG_SECURITY_DMESG_RESTRICT=y hides kernel logs (and leaked pointers) from non-root users.",
+          "rule_id": "BL-KCFG-025",
+          "severity": "low",
+          "title": "dmesg readable by unprivileged users"
+        },
+        {
+          "evidence": "CONFIG_PANIC_ON_OOPS absent",
+          "location": "CONFIG_PANIC_ON_OOPS",
+          "message": "CONFIG_PANIC_ON_OOPS=y stops exploitation attempts that rely on surviving an oops.",
+          "rule_id": "BL-KCFG-026",
+          "severity": "low",
+          "title": "Kernel continues after an oops"
+        },
+        {
+          "evidence": "CONFIG_IKCONFIG_PROC=y",
+          "location": "CONFIG_IKCONFIG_PROC",
+          "message": "CONFIG_IKCONFIG_PROC=y helps attackers fingerprint the kernel.",
+          "rule_id": "BL-KCFG-027",
+          "severity": "low",
+          "title": "Kernel config exposed in /proc/config.gz"
+        },
+        {
+          "evidence": "CONFIG_VMAP_STACK absent",
+          "location": "CONFIG_VMAP_STACK",
+          "message": "CONFIG_VMAP_STACK=y detects kernel stack overflows.",
+          "rule_id": "BL-KCFG-029",
+          "severity": "low",
+          "title": "Kernel stacks lack guard pages"
+        },
+        {
+          "evidence": "CONFIG_SECURITY_SELINUX absent, CONFIG_SECURITY_APPARMOR absent, CONFIG_SECURITY_SMACK absent, CONFIG_SECURITY_TOMOYO absent",
+          "location": "CONFIG_SECURITY",
+          "message": "SELinux, AppArmor, Smack or TOMOYO confine compromised services.",
+          "rule_id": "BL-KCFG-030",
+          "severity": "low",
+          "title": "No major LSM enabled"
+        },
+        {
+          "evidence": "CONFIG_DM_VERITY absent",
+          "location": "CONFIG_DM_VERITY",
+          "message": "CONFIG_DM_VERITY=y enables verified read-only root filesystems (not needed if another integrity scheme is used).",
+          "rule_id": "BL-KCFG-031",
+          "severity": "low",
+          "title": "dm-verity not available"
+        },
+        {
+          "evidence": "console=ttyS0,115200",
+          "location": "CONFIG_CMDLINE",
+          "message": "Kernel console is routed to serial device 'ttyS0'. (built-in command line is used only when the bootloader passes none; severity lowered)",
+          "rule_id": "BL-CMD-001",
+          "severity": "low",
+          "title": "Kernel console on a serial UART"
+        },
+        {
+          "evidence": "earlycon",
+          "location": "CONFIG_CMDLINE",
+          "message": "Verbose or early kernel logging is enabled. (built-in command line is used only when the bootloader passes none; severity lowered)",
+          "rule_id": "BL-CMD-006",
+          "severity": "info",
+          "title": "Verbose kernel logging"
+        }
+      ],
+      "kind": "kconfig",
+      "path": "/tmp/hwn-rec/bootlint/kernel-weak.config",
+      "score": {
+        "passed": 8,
+        "total": 30,
+        "value": 28
+      }
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "errors": 0,
+    "high": 3,
+    "info": 1,
+    "low": 18,
+    "medium": 8,
+    "total": 30
+  },
+  "tool": "bootlint",
+  "version": "0.1.0"
+}

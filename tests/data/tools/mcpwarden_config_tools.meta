@@ -1,0 +1,5 @@
+command: mcpwarden scan claude_desktop_config.json --tools weather.tools.json --json
+cwd: /tmp/hwn-rec/mcpwarden
+exit_code: 1
+binary: mcpwarden 0.1.0 (built from local repo, cargo build --release)
+fixture: copies of mcpwarden tests/fixtures/* and examples/* in /tmp/hwn-rec/mcpwarden; paths in JSON are relative because cwd=/tmp/hwn-rec/mcpwarden

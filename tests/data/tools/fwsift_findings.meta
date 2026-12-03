@@ -1,0 +1,5 @@
+command: fwsift /tmp/hwn-rec/fwsift/vuln-rootfs --json --fail-on high
+cwd: /tmp/hwn-rec/fwsift
+exit_code: 1
+binary: fwsift 0.1.0 (built from local repo, cargo build --release)
+fixture: synthetic tree recreated from fwsift tests/cli.rs fixture()/raw_image_mode_reports_signatures (written under /tmp/hwn-rec/fwsift)

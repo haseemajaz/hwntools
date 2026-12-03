@@ -1,0 +1,53 @@
+{
+  "components": [],
+  "findings": [
+    {
+      "evidence": "����������������������������������������������������������������������������������������������������������������������������������������������������������������...",
+      "message": "kernel console enabled on serial port ttyS1 (offset 0x209)",
+      "path": "image:fw.bin",
+      "rule_id": "SVC-007",
+      "severity": "low",
+      "title": "Kernel console on serial port"
+    }
+  ],
+  "hardening": {
+    "canary": 0,
+    "elf_files": 0,
+    "executables": 0,
+    "libraries": 0,
+    "nx": 0,
+    "pie": 0,
+    "relro_full": 0,
+    "relro_partial": 0,
+    "rpath": 0,
+    "stripped": 0
+  },
+  "image": "/tmp/hwn-rec/fwsift/fw.bin",
+  "rootfs": null,
+  "signatures": [
+    {
+      "description": "xz compressed data",
+      "kind": "xz",
+      "offset": 4096
+    }
+  ],
+  "stats": {
+    "bytes": 4168,
+    "directories": 0,
+    "files": 0,
+    "skipped_large": 0,
+    "symlinks": 0,
+    "unreadable": 0
+  },
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "info": 0,
+    "low": 1,
+    "medium": 0
+  },
+  "tool": {
+    "name": "fwsift",
+    "version": "0.1.0"
+  }
+}
