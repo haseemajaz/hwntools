@@ -76,3 +76,43 @@ def install_script(bindir: Path, name: str, body: str) -> Path:
 
 def prepend_path(monkeypatch: pytest.MonkeyPatch, bindir: Path) -> None:
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}")
+
+
+FAKE_JSON_TOOL = r'''
+import os, sys, json, time
+name = os.path.basename(sys.argv[0]).upper().replace(".PY", "")
+log = os.environ.get("FAKE_LOG")
+if log:
+    with open(log, "a") as f:
+        f.write(json.dumps([name] + sys.argv[1:]) + "\n")
+if os.environ.get(f"FAKE_{name}_SLEEP"):
+    time.sleep(float(os.environ[f"FAKE_{name}_SLEEP"]))
+src = os.environ.get(f"FAKE_{name}_JSON")
+if src:
+    sys.stdout.write(open(src).read())
+err = os.environ.get(f"FAKE_{name}_STDERR")
+if err:
+    sys.stderr.write(err + "\n")
+sys.exit(int(os.environ.get(f"FAKE_{name}_EXIT", "0")))
+'''
+
+DATA = Path(__file__).parent / "data" / "tools"
+
+
+def recorded_exit(case: str) -> int:
+    """Exit code stored in the ``.meta`` file of a recording."""
+    for line in (DATA / f"{case}.meta").read_text().splitlines():
+        if line.startswith("exit_code:"):
+            return int(line.split(":", 1)[1])
+    raise KeyError(case)
+
+
+def use_recording(
+    monkeypatch: pytest.MonkeyPatch, bindir: Path, tool: str, case: str, exit_code: int | None = None
+) -> None:
+    """Install fake *tool* that replays ``tests/data/tools/<case>.json``."""
+    install_script(bindir, tool, FAKE_JSON_TOOL)
+    prepend_path(monkeypatch, bindir)
+    monkeypatch.setenv(f"FAKE_{tool.upper()}_JSON", str(DATA / f"{case}.json"))
+    code = recorded_exit(case) if exit_code is None else exit_code
+    monkeypatch.setenv(f"FAKE_{tool.upper()}_EXIT", str(code))
