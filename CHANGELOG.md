@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-03
+
+### Removed
+- `glitch` module (`GlitchSweep`, ChipWhisperer adapter) and the `chipwhisperer` extra. It was only a
+  parameter-sweep skeleton untested on real glitch hardware; fault injection is better served
+  by hardware-specific tooling for now.
+
+### Changed
+- `uart`, `openocd`, `spiflash` and `tools` are marked experimental until validated on real
+  hardware.
+- Tests for autobaud and process tubes are robust on slow and Windows CI runners.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

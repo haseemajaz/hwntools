@@ -1,8 +1,7 @@
 """hwntools: pwntools for hardware.
 
 A scripting toolkit for authorized hardware security assessments: UART consoles, U-Boot,
-Linux shells over serial, OpenOCD/JTAG, SPI flash via flashrom, firmware triage and glitch
-parameter sweeps.
+Linux shells over serial, OpenOCD/JTAG, SPI flash via flashrom, and firmware triage.
 
 ``from hwntools import *`` brings the common names into scope, like ``from pwn import *``::
 
@@ -18,11 +17,10 @@ The core has no third-party dependencies; serial support needs ``hwntools[serial
 
 from __future__ import annotations
 
-from . import firmware, glitch, linux_shell, openocd, sim, spiflash, uart, uboot, util
+from . import firmware, linux_shell, openocd, sim, spiflash, uart, uboot, util
 from .__about__ import __version__
 from .context import context
 from .exceptions import HwnError, HwnTimeoutError, ParseError, SafetyError, ToolNotFoundError
-from .glitch import GlitchSweep
 from .linux_shell import LinuxShell
 from .log import log
 from .openocd import OpenOCD
@@ -35,7 +33,6 @@ from .util import __all__ as _util_all
 
 __all__ = [
     "Flashrom",
-    "GlitchSweep",
     "HwnError",
     "HwnTimeoutError",
     "LinuxShell",
@@ -49,7 +46,6 @@ __all__ = [
     "autobaud",
     "context",
     "firmware",
-    "glitch",
     "linux_shell",
     "log",
     "openocd",

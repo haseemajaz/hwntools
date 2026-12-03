@@ -21,7 +21,7 @@ $ hwn fw analyze firmware.bin
 ```
 
 > **Authorized use only.** hwntools is meant for testing devices you own or are explicitly
-> permitted to assess. Glitching, flash writes and environment changes can permanently damage
+> permitted to assess. Flash writes and environment changes can permanently damage
 > hardware. Read the [Safety](#safety) section before connecting anything.
 
 ## Install
@@ -37,7 +37,6 @@ firmware analysis, util) imports without any extra packages.
 | Extra | Pulls in | Needed for |
 |---|---|---|
 | `serial` | `pyserial` | `serial()` / `serialtube`, `hwn uboot ...`, `hwn autobaud` |
-| `chipwhisperer` | `chipwhisperer` | `glitch.ChipWhispererGlitcher` |
 | `all` | `pyserial` | everything that is pip-installable and light |
 | `dev` | pytest, ruff, mypy, build, twine, ... | development |
 
@@ -156,14 +155,17 @@ with PtyBridge(FakeUBoot(memory=open("flash.bin", "rb").read())) as bridge:
 | `hwntools.tubes` | `Tube` API (`send`, `sendline`, `recv`, `recvn`, `recvuntil`, `recvline`, `recvregex`, `sendlineafter`, `clean`, `interactive`) with `serial`, `remote` (TCP, optional telnet IAC stripping) and `process` |
 | `hwntools.uboot` | stop autoboot, prompt detection, `run`, `printenv`/`setenv`/`saveenv(force=True)`, `md.b` dump with retries and resume, `inject_bootargs`, `audit_env()` (bootlint) |
 | `hwntools.linux_shell` | prompt classification, login, explicit default-credential check, marker-framed `run`, `read_file` (base64/hexdump/od), `upload` (base64/printf) |
-| `hwntools.uart` | `autobaud()` on a live port (pure-Python scoring), `autobaud_from_capture()` via baudhound |
-| `hwntools.openocd` | TCL RPC client: halt/resume/reset/step, registers, read/write memory, chunked dumps, `dump_image`, `load_image`, flash bank read, `flash_write_image(force=True)` |
-| `hwntools.spiflash` | `Flashrom`: detect, read with double-read verification, `write(force=True)`, `erase(force=True)`, verify |
+| `hwntools.uart` *(experimental)* | `autobaud()` on a live port (pure-Python scoring), `autobaud_from_capture()` via baudhound |
+| `hwntools.openocd` *(experimental)* | TCL RPC client: halt/resume/reset/step, registers, read/write memory, chunked dumps, `dump_image`, `load_image`, flash bank read, `flash_write_image(force=True)` |
+| `hwntools.spiflash` *(experimental)* | `Flashrom`: detect, read with double-read verification, `write(force=True)`, `erase(force=True)`, verify |
 | `hwntools.firmware` | entropy map/plot, signature scan (uImage, FIT/DTB, SquashFS, gzip, xz, lzma, ELF, ...), `carve`, `unpack()`, `analyze()`, `scan()` (fwsift) |
-| `hwntools.glitch` | `GlitchSweep`: randomized parameter grid, outcome classification, CSV/JSONL logging, stop-on-success; optional ChipWhisperer adapter |
-| `hwntools.tools` | wrappers for the Reflex Rust CLIs (fwsift, bootlint, baudhound, mcpwarden) |
+| `hwntools.tools` *(experimental)* | wrappers for the Reflex Rust CLIs (fwsift, bootlint, baudhound, mcpwarden) |
 | `hwntools.sim` | fake U-Boot / Linux shell devices, `SimTube`, `PtyBridge` |
 | `hwntools.util` | `p8..p64`, `u8..u64`, `flat`, `hexdump`, `xor`, `cyclic`/`cyclic_find`, `crc32`, `crc16_*`, `crc8`, `crc_generic`, `enhex`/`unhex`, `b64e`/`b64d` |
+
+> **Experimental modules.** `uart`, `openocd`, `spiflash` and `tools` are tested only against
+> simulated devices and recorded tool output so far, not real hardware. Their APIs may change
+> in minor releases until they have been validated on real targets.
 
 ## Firmware extraction backends
 
@@ -226,7 +228,7 @@ scans your own workstation's MCP configs by accident (pass `discover=True` to al
 ## Safety
 
 **Destructive operations need an explicit opt-in.** `UBoot.saveenv()`, `Flashrom.write()`,
-`Flashrom.erase()`, `OpenOCD.flash_write_image()` and `GlitchSweep.run()` raise `SafetyError`
+`Flashrom.erase()` and `OpenOCD.flash_write_image()` raise `SafetyError`
 unless called with `force=True`. Always take and verify a full backup first (`Flashrom.read()`
 reads twice and compares).
 
@@ -245,8 +247,6 @@ reads twice and compares).
   flash's VCC. If reads are unstable or the board heats up, stop: hold the SoC in reset or
   desolder the chip.
 - RS-232 ports swing to +/-12 V and must never be wired to logic-level UART pins.
-- Fault injection (voltage, clock or EM glitching) can permanently damage chips and corrupt
-  flash.
 
 ## Roadmap
 

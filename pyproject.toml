@@ -36,7 +36,6 @@ dependencies = []
 
 [project.optional-dependencies]
 serial = ["pyserial>=3.5"]
-chipwhisperer = ["chipwhisperer>=5.6"]
 all = ["pyserial>=3.5"]
 dev = [
   "pyserial>=3.5",
@@ -95,9 +94,6 @@ strict = true
 files = ["src/hwntools"]
 warn_unreachable = true
 
-[[tool.mypy.overrides]]
-module = ["chipwhisperer", "chipwhisperer.*"]
-ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
