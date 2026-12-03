@@ -150,6 +150,24 @@ class _LineDevice(SimDevice):
         pass
 
 
+def _split_commands(line: str) -> list[str]:
+    """Split on ``;`` outside of single/double quotes (like U-Boot's hush parser)."""
+    parts, cur, quote = [], [], ""
+    for ch in line:
+        if quote:
+            if ch == quote:
+                quote = ""
+        elif ch in "'\"":
+            quote = ch
+        elif ch == ";":
+            parts.append("".join(cur))
+            cur = []
+            continue
+        cur.append(ch)
+    parts.append("".join(cur))
+    return parts
+
+
 class FakeUBoot(_LineDevice):
     """A U-Boot console with autoboot countdown, env and a memory region for ``md.b``.
 
@@ -252,7 +270,7 @@ class FakeUBoot(_LineDevice):
         line = line.strip()
         if line:
             self.commands.append(line)
-            for cmd in line.split(";"):
+            for cmd in _split_commands(line):
                 if self.state != "prompt":
                     return
                 self._run(cmd.strip())
@@ -456,36 +474,38 @@ class PtyBridge:
     def _run(self) -> None:
         import select
 
+        os.set_blocking(self.master, False)
+        pending = bytearray()  # device output not yet accepted by the pty
         while not self._stop.is_set():
             try:
-                r, _, _ = select.select([self.master], [], [], 0.005)
+                wlist = [self.master] if pending else []
+                r, w, _ = select.select([self.master], wlist, [], 0.005)
             except (OSError, ValueError):
                 return
             if r:
                 try:
                     data = os.read(self.master, 4096)
-                except OSError:
+                except BlockingIOError:
                     data = b""
+                except OSError:
+                    return
                 if data:
                     try:
                         self.device.write(data)
                     except EOFError:
                         return
             try:
-                out = self.device.read(4096, 0.0)
+                pending += self.device.read(65536, 0.0)
             except EOFError:
                 return
-            if out:
-                view = memoryview(out)
-                while view:
-                    try:
-                        n = os.write(self.master, view)
-                    except BlockingIOError:  # pragma: no cover
-                        time.sleep(0.001)
-                        continue
-                    except OSError:
-                        return
-                    view = view[n:]
+            if pending and (w or not wlist):
+                try:
+                    n = os.write(self.master, pending)
+                except BlockingIOError:
+                    n = 0
+                except OSError:
+                    return
+                del pending[:n]
 
     def close(self) -> None:
         self._stop.set()
