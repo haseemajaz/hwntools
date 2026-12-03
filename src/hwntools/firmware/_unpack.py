@@ -1,0 +1,444 @@
+"""One-call firmware extraction with several backends.
+
+Backend order for ``backend="auto"``:
+
+1. native ``unblob`` (if on PATH). If it reports missing extractors or failed chunks for
+   filesystem formats (typically SquashFS without ``sasquatch`` on macOS), the Docker
+   image is tried next.
+2. ``unblob`` in Docker (``ghcr.io/onekey-sec/unblob``), run with ``--network none``, the
+   input directory mounted read-only and only the output directory writable.
+3. ``binwalk`` (v2 or v3).
+4. The built-in pure-Python fallback (:mod:`hwntools.firmware._fallback`).
+
+Set ``HWNTOOLS_UNBLOB_DOCKER=1`` (or ``backend="docker"``) to go to Docker first.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from ..context import context
+from ..exceptions import HwnError, ToolNotFoundError
+from ..log import log
+from ._fallback import FallbackExtractor, Limits
+
+__all__ = ["DOCKER_IMAGE", "UnpackResult", "classify_tree", "docker_available", "unpack"]
+
+DOCKER_IMAGE = "ghcr.io/onekey-sec/unblob:latest"
+_META = ".hwntools"
+_FS_HANDLERS = re.compile(r"squashfs|ubi|jffs2|cramfs|yaffs|romfs|ext|erofs", re.I)
+
+
+@dataclass
+class UnpackResult:
+    """What :func:`unpack` produced."""
+
+    image: Path
+    outdir: Path
+    backend: str  # unblob | unblob-docker | binwalk | python
+    files: list[Path] = field(default_factory=list)
+    rootfs: list[Path] = field(default_factory=list)
+    kernels: list[Path] = field(default_factory=list)
+    dtbs: list[Path] = field(default_factory=list)
+    env_candidates: list[Path] = field(default_factory=list)
+    kconfigs: list[Path] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    report: Any = None  # unblob JSON report when available
+
+    def tree(self, max_entries: int = 200) -> str:
+        """Indented listing of the extracted tree (directories first)."""
+        lines: list[str] = []
+        for path in _walk(self.outdir):
+            rel = path.relative_to(self.outdir)
+            if len(lines) >= max_entries:
+                lines.append("...")
+                break
+            suffix = "/" if path.is_dir() and not path.is_symlink() else ""
+            if path.is_symlink():
+                suffix = f" -> {os.readlink(path)}"
+            lines.append("  " * (len(rel.parts) - 1) + rel.name + suffix)
+        return "\n".join(lines)
+
+    def to_dict(self) -> dict[str, Any]:
+        def rel(ps: list[Path]) -> list[str]:
+            return [str(p.relative_to(self.outdir)) for p in ps]
+
+        return {
+            "image": str(self.image),
+            "outdir": str(self.outdir),
+            "backend": self.backend,
+            "files": len(self.files),
+            "rootfs": rel(self.rootfs),
+            "kernels": rel(self.kernels),
+            "dtbs": rel(self.dtbs),
+            "env_candidates": rel(self.env_candidates),
+            "kconfigs": rel(self.kconfigs),
+            "warnings": self.warnings,
+        }
+
+
+# ---------------------------------------------------------------------- classification
+
+
+def _walk(root: Path) -> Iterator[Path]:
+    """Walk *root* without following symlinks, skipping hwntools' metadata dir."""
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d != _META)
+        base = Path(dirpath)
+        for d in dirnames:
+            yield base / d
+        for f in sorted(filenames):
+            yield base / f
+
+
+def _head(path: Path, n: int) -> bytes:
+    try:
+        with path.open("rb") as fh:
+            return fh.read(n)
+    except OSError:
+        return b""
+
+
+def _is_env_text(head: bytes) -> bool:
+    lines = [ln for ln in head.splitlines() if ln.strip() and not ln.startswith(b"#")]
+    keys = (b"bootcmd=", b"bootargs=", b"bootdelay=")
+    return (
+        bool(lines)
+        and any(ln.startswith(keys) for ln in lines)
+        and all(b"=" in ln for ln in lines[:20])
+    )
+
+
+def _is_env_bin(head: bytes) -> bool:
+    body = head[4:] if head[4:5] != b"\x00" else head[5:]
+    return (b"bootcmd=" in body[:4096] or b"bootargs=" in body[:4096]) and b"\x00" in body[:4096]
+
+
+def classify_tree(outdir: Path) -> dict[str, list[Path]]:
+    """Find root filesystems, kernels, DTBs, U-Boot env candidates and kernel configs."""
+    out: dict[str, list[Path]] = {
+        k: [] for k in ("files", "rootfs", "kernels", "dtbs", "env", "kconfigs")
+    }
+    for path in _walk(outdir):
+        if path.is_symlink():
+            continue
+        if path.is_dir():
+            is_root = (path / "etc").is_dir() and (
+                (path / "bin").is_dir() or (path / "sbin").is_dir()
+            )
+            if is_root and not any(r in path.parents for r in out["rootfs"]):
+                out["rootfs"].append(path)
+            continue
+        if not path.is_file():
+            continue
+        out["files"].append(path)
+        in_rootfs = any(r in path.parents for r in out["rootfs"])
+        name = path.name.lower()
+        try:
+            size = path.stat().st_size
+        except OSError:
+            continue
+        head = _head(path, 8192)
+        if head[:4] == b"\xd0\x0d\xfe\xed" or name.endswith((".dtb", ".dts")):
+            out["dtbs"].append(path)
+        elif not in_rootfs and (
+            re.search(r"vmlinu[xz]|zimage|^image$|kernel", name) or head[:4] == b"\x27\x05\x19\x56"
+        ):
+            out["kernels"].append(path)
+        elif name.endswith(".config") or name.startswith("config-") or name == "ikconfig":
+            if b"CONFIG_" in head:
+                out["kconfigs"].append(path)
+        elif (
+            size <= 1024 * 1024
+            and ("env" in name or (not in_rootfs and head[:4] != b"\x7fELF"))
+            and (_is_env_text(head) or _is_env_bin(head))
+        ):
+            out["env"].append(path)
+    return out
+
+
+# ---------------------------------------------------------------------- backends
+
+
+def docker_available(image: str = DOCKER_IMAGE) -> bool:
+    """True if ``docker`` works and *image* is present locally (never pulls)."""
+    exe = shutil.which("docker")
+    if exe is None:
+        return False
+    try:
+        proc = subprocess.run(
+            [exe, "image", "inspect", image], capture_output=True, timeout=30, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0
+
+
+def _load_report(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _unblob_problems(report: Any) -> list[str]:
+    """Extraction errors for filesystem-like chunks in an unblob JSON report."""
+    problems: list[str] = []
+    if not isinstance(report, list):
+        return problems
+    stack = list(report)
+    while stack:
+        task = stack.pop()
+        if not isinstance(task, dict):
+            continue
+        for rep in task.get("reports", []):
+            if not isinstance(rep, dict) or rep.get("__typename__") != "ChunkReport":
+                continue
+            handler = str(rep.get("handler_name", ""))
+            for er in rep.get("extraction_reports", []):
+                if (
+                    isinstance(er, dict)
+                    and er.get("severity") == "ERROR"
+                    and _FS_HANDLERS.search(handler)
+                ):
+                    deps = ", ".join(er.get("dependencies", []))
+                    problems.append(
+                        f"{handler}: {er.get('__typename__')}" + (f" ({deps})" if deps else "")
+                    )
+        stack.extend(task.get("subtasks", []))
+    return problems
+
+
+def _clear(outdir: Path) -> None:
+    for child in outdir.iterdir():
+        if child.is_dir() and not child.is_symlink():
+            shutil.rmtree(child)
+        else:
+            child.unlink()
+
+
+def _run(argv: list[str], timeout: float) -> subprocess.CompletedProcess[str]:
+    log.debug("Running %s", " ".join(argv))
+    return subprocess.run(
+        argv, capture_output=True, text=True, timeout=timeout, check=False, errors="replace"
+    )
+
+
+def _unblob_native(exe: str, image: Path, outdir: Path, timeout: float) -> tuple[Any, list[str]]:
+    meta = outdir / _META
+    meta.mkdir(exist_ok=True)
+    report = meta / "unblob-report.json"
+    proc = _run(
+        [
+            exe,
+            "-e",
+            str(outdir),
+            "--report",
+            str(report),
+            "--log",
+            str(meta / "unblob.log"),
+            str(image),
+        ],
+        timeout,
+    )
+    data = _load_report(report)
+    if proc.returncode not in (0, 1) or data is None:
+        raise HwnError(f"unblob failed ({proc.returncode}): {proc.stderr.strip()[-300:]}")
+    return data, _unblob_problems(data)
+
+
+def _unblob_docker(
+    image: Path, outdir: Path, timeout: float, docker_image: str
+) -> tuple[Any, list[str]]:
+    exe = shutil.which("docker")
+    if exe is None:
+        raise ToolNotFoundError("docker not found on PATH")
+    meta = outdir / _META
+    meta.mkdir(exist_ok=True)
+    argv = [
+        exe,
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "-v",
+        f"{image.parent}:/data/input:ro",
+        "-v",
+        f"{outdir}:/data/output",
+    ]
+    if sys.platform.startswith("linux") and hasattr(os, "getuid"):
+        argv += ["--user", f"{os.getuid()}:{os.getgid()}"]
+    argv += [
+        docker_image,
+        "-e",
+        "/data/output",
+        "--report",
+        f"/data/output/{_META}/unblob-report.json",
+        "--log",
+        "/tmp/unblob.log",
+        f"/data/input/{image.name}",
+    ]
+    proc = _run(argv, timeout)
+    data = _load_report(meta / "unblob-report.json")
+    if proc.returncode not in (0, 1) or data is None:
+        raise HwnError(f"unblob (docker) failed ({proc.returncode}): {proc.stderr.strip()[-300:]}")
+    return data, _unblob_problems(data)
+
+
+def binwalk_major(exe: str) -> int:
+    """Return the binwalk major version (2 or 3) from its help/version output."""
+    for flag in ("--version", "--help"):
+        try:
+            proc = _run([exe, flag], 30)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        m = re.search(r"[Bb]inwalk\s+v?(\d+)\.", proc.stdout + proc.stderr)
+        if m:
+            return int(m.group(1))
+    return 2
+
+
+def _binwalk(exe: str, image: Path, outdir: Path, timeout: float) -> None:
+    major = binwalk_major(exe)
+    if major >= 3:
+        argv = [exe, "--extract", "--matryoshka", "--directory", str(outdir), str(image)]
+    else:
+        argv = [exe, "-e", "-M", "-C", str(outdir), str(image)]
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            argv.insert(1, "--run-as=root")
+    proc = _run(argv, timeout)
+    if proc.returncode != 0:
+        raise HwnError(f"binwalk failed ({proc.returncode}): {(proc.stdout + proc.stderr)[-300:]}")
+
+
+def unpack(
+    image: str | os.PathLike[str],
+    outdir: str | os.PathLike[str] | None = None,
+    backend: str = "auto",
+    limits: Limits | None = None,
+    timeout: float | None = None,
+    docker_image: str = DOCKER_IMAGE,
+) -> UnpackResult:
+    """Extract *image* into *outdir* (default ``<image>.extracted`` next to it).
+
+    *backend* is ``auto``, ``unblob``, ``docker``, ``binwalk`` or ``python``. The output
+    directory must be new or empty; extractors never write outside it.
+    """
+    src = Path(image).resolve()
+    if not src.is_file():
+        raise FileNotFoundError(src)
+    dest = Path(outdir) if outdir is not None else src.with_name(src.name + ".extracted")
+    dest = dest.resolve()
+    if dest.exists() and any(dest.iterdir()):
+        raise HwnError(f"output directory {dest} is not empty")
+    if dest == src.parent or dest in src.parents:
+        raise HwnError("output directory must not contain the input's directory")
+    dest.mkdir(parents=True, exist_ok=True)
+    t = context.tool_timeout if timeout is None else timeout
+    warnings: list[str] = []
+    report: Any = None
+    used = ""
+
+    if backend == "auto":
+        order = ["unblob", "docker", "binwalk", "python"]
+        if os.environ.get("HWNTOOLS_UNBLOB_DOCKER") == "1":
+            order = ["docker", "unblob", "binwalk", "python"]
+    elif backend in ("unblob", "docker", "binwalk", "python"):
+        order = [backend]
+    else:
+        raise ValueError(f"unknown backend {backend!r}")
+    explicit = backend != "auto"
+
+    for name in order:
+        try:
+            if name == "unblob":
+                exe = shutil.which("unblob")
+                if exe is None:
+                    if explicit:
+                        raise ToolNotFoundError("unblob not found on PATH (pipx install unblob)")
+                    continue
+                log.info("Unpacking %s with unblob", src.name)
+                report, problems = _unblob_native(exe, src, dest, t)
+                if (
+                    problems
+                    and not explicit
+                    and "docker" in order[order.index(name) + 1 :]
+                    and docker_available(docker_image)
+                ):
+                    warnings.append(
+                        "native unblob could not extract: "
+                        + "; ".join(problems)
+                        + " (retrying in Docker)"
+                    )
+                    _clear(dest)
+                    continue
+                warnings += [f"unblob: {p}" for p in problems]
+                used = "unblob"
+            elif name == "docker":
+                if not docker_available(docker_image):
+                    if explicit:
+                        raise ToolNotFoundError(
+                            f"docker or image {docker_image} not available "
+                            f"(docker pull {docker_image})"
+                        )
+                    continue
+                log.info("Unpacking %s with unblob in Docker", src.name)
+                report, problems = _unblob_docker(src, dest, t, docker_image)
+                warnings += [f"unblob (docker): {p}" for p in problems]
+                used = "unblob-docker"
+            elif name == "binwalk":
+                exe = shutil.which("binwalk")
+                if exe is None:
+                    if explicit:
+                        raise ToolNotFoundError("binwalk not found on PATH")
+                    continue
+                log.info("Unpacking %s with binwalk", src.name)
+                _binwalk(exe, src, dest, t)
+                used = "binwalk"
+            else:
+                log.info("Unpacking %s with the built-in extractor", src.name)
+                fx = FallbackExtractor(dest, limits or Limits(), timeout=t)
+                fx.extract(src.read_bytes(), dest)
+                warnings += fx.warnings
+                if fx.missing_tools:
+                    warnings.append(
+                        "install for full extraction: " + ", ".join(sorted(fx.missing_tools))
+                    )
+                used = "python"
+        except subprocess.TimeoutExpired as exc:
+            raise HwnError(f"{name} timed out after {t:.0f}s") from exc
+        break
+
+    found = classify_tree(dest)
+    result = UnpackResult(
+        image=src,
+        outdir=dest,
+        backend=used,
+        files=found["files"],
+        rootfs=found["rootfs"],
+        kernels=found["kernels"],
+        dtbs=found["dtbs"],
+        env_candidates=found["env"],
+        kconfigs=found["kconfigs"],
+        warnings=warnings,
+        report=report,
+    )
+    log.success(
+        "Unpacked with %s: %d files, %d rootfs, %d kernel(s), %d dtb(s), %d env candidate(s)",
+        used,
+        len(result.files),
+        len(result.rootfs),
+        len(result.kernels),
+        len(result.dtbs),
+        len(result.env_candidates),
+    )
+    return result

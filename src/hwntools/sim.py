@@ -152,7 +152,9 @@ class _LineDevice(SimDevice):
 
 def _split_commands(line: str) -> list[str]:
     """Split on ``;`` outside of single/double quotes (like U-Boot's hush parser)."""
-    parts, cur, quote = [], [], ""
+    parts: list[str] = []
+    cur: list[str] = []
+    quote = ""
     for ch in line:
         if quote:
             if ch == quote:

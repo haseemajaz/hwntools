@@ -149,6 +149,46 @@ def cmd_sigs(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_fw_unpack(args: argparse.Namespace) -> int:
+    from .firmware import unpack
+
+    res = unpack(args.image, args.outdir, backend=args.backend)
+    if args.json:
+        print(json.dumps(res.to_dict(), indent=2))
+        return 0
+    print(f"backend: {res.backend}  outdir: {res.outdir}  files: {len(res.files)}")
+    for label, items in (
+        ("rootfs", res.rootfs),
+        ("kernel", res.kernels),
+        ("dtb", res.dtbs),
+        ("env", res.env_candidates),
+        ("kconfig", res.kconfigs),
+    ):
+        for p in items:
+            print(f"  {label:<8} {p.relative_to(res.outdir)}")
+    for w in res.warnings:
+        print(f"warning: {w}")
+    if args.tree:
+        print(res.tree())
+    return 0
+
+
+def cmd_fw_analyze(args: argparse.Namespace) -> int:
+    from .firmware import analyze
+    from .tools._common import severity_rank
+
+    res = analyze(args.image, args.outdir, backend=args.backend, osv=args.osv)
+    if args.json:
+        print(json.dumps(res.to_dict(), indent=2))
+    else:
+        print(res.report(limit=args.limit))
+    if args.fail_on:
+        floor = severity_rank(args.fail_on)
+        if any(severity_rank(f.severity) >= floor for f in res.findings):
+            return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hwn",
@@ -205,6 +245,30 @@ def build_parser() -> argparse.ArgumentParser:
     sg.add_argument("--align", type=_int, default=1)
     sg.add_argument("--json", action="store_true")
     sg.set_defaults(func=cmd_sigs)
+
+    fw = sub.add_parser("fw", help="firmware extraction and analysis")
+    fwsub = fw.add_subparsers(dest="fw_command", required=True)
+    backends = ["auto", "unblob", "docker", "binwalk", "python"]
+    fu = fwsub.add_parser("unpack", help="extract a firmware image")
+    fu.add_argument("image")
+    fu.add_argument("--outdir", "-o", default=None, help="default: <image>.extracted")
+    fu.add_argument("--backend", choices=backends, default="auto")
+    fu.add_argument("--tree", action="store_true", help="print the extracted tree")
+    fu.add_argument("--json", action="store_true")
+    fu.set_defaults(func=cmd_fw_unpack)
+    fa = fwsub.add_parser("analyze", help="unpack, then run fwsift and bootlint")
+    fa.add_argument("image")
+    fa.add_argument("--outdir", "-o", default=None, help="default: <image>.extracted")
+    fa.add_argument("--backend", choices=backends, default="auto")
+    fa.add_argument("--osv", action="store_true", help="query OSV for known CVEs (network)")
+    fa.add_argument("--json", action="store_true")
+    fa.add_argument("--limit", type=int, default=40, help="findings shown in the text report")
+    fa.add_argument(
+        "--fail-on",
+        choices=["info", "low", "medium", "high", "critical"],
+        help="exit 1 if a finding at or above this severity exists",
+    )
+    fa.set_defaults(func=cmd_fw_analyze)
     return parser
 
 

@@ -2,21 +2,23 @@
 
 Example::
 
-    from hwntools.firmware import find_signatures, carve, unpack
-    blob = open("flash.bin", "rb").read()
-    for m in find_signatures(blob):
+    from hwntools import firmware
+    result = firmware.analyze("flash.bin")     # unpack + fwsift + bootlint
+    print(result.report())
+
+    for m in firmware.find_signatures(open("flash.bin", "rb").read()):
         print(hex(m.offset), m.description)
 """
 
 from __future__ import annotations
 
 import os
-import shutil
-import subprocess
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from ..exceptions import HwnError, ToolNotFoundError
 from ..log import log
+from ._analyze import AnalysisResult, analyze
+from ._unpack import DOCKER_IMAGE, UnpackResult, classify_tree, docker_available, unpack
 from .analysis import (
     SIGNATURES,
     EntropyBlock,
@@ -28,16 +30,26 @@ from .analysis import (
     shannon_entropy,
 )
 
+if TYPE_CHECKING:
+    from ..tools.fwsift import FwsiftReport
+
 __all__ = [
+    "DOCKER_IMAGE",
     "SIGNATURES",
+    "AnalysisResult",
     "EntropyBlock",
     "Signature",
     "SignatureMatch",
+    "UnpackResult",
+    "analyze",
     "carve",
+    "classify_tree",
+    "docker_available",
     "entropy",
     "entropy_map",
     "entropy_plot",
     "find_signatures",
+    "scan",
     "shannon_entropy",
     "unpack",
 ]
@@ -72,37 +84,8 @@ def carve(
     return piece
 
 
-def unpack(
-    path: str | os.PathLike[str],
-    outdir: str | os.PathLike[str],
-    tool: str = "auto",
-    timeout: float = 3600.0,
-) -> Path:
-    """Extract *path* into *outdir* with ``unblob`` (preferred) or ``binwalk -e``.
+def scan(target: str | os.PathLike[str], osv: bool = False) -> FwsiftReport:
+    """Run ``fwsift`` on an extracted rootfs or a raw image (see :mod:`hwntools.tools`)."""
+    from ..tools import fwsift
 
-    Returns the output directory. Raises :class:`ToolNotFoundError` if neither is installed.
-    """
-    src = Path(path)
-    dest = Path(outdir)
-    if not src.is_file():
-        raise FileNotFoundError(src)
-    candidates = ["unblob", "binwalk"] if tool == "auto" else [tool]
-    for name in candidates:
-        exe = shutil.which(name)
-        if exe is None:
-            continue
-        dest.mkdir(parents=True, exist_ok=True)
-        if name == "unblob":
-            argv = [exe, "--extract-dir", str(dest), str(src)]
-        elif name == "binwalk":
-            argv = [exe, "-e", "-C", str(dest), str(src)]
-        else:
-            raise ValueError(f"unsupported tool {name!r}")
-        log.info("Unpacking %s with %s", src, name)
-        proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False)
-        if proc.returncode != 0:
-            raise HwnError(
-                f"{name} failed ({proc.returncode}): {(proc.stdout + proc.stderr)[-500:]}"
-            )
-        return dest
-    raise ToolNotFoundError(f"none of {', '.join(candidates)} found on PATH")
+    return fwsift.scan(target, osv=osv)

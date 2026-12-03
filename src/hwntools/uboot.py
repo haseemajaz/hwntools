@@ -20,12 +20,16 @@ import re
 import time
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .context import context
 from .exceptions import HwnError, HwnTimeoutError, ParseError, SafetyError
 from .log import log
 from .parsing import parse_env, parse_md_b
 from .tubes.tube import Tube
+
+if TYPE_CHECKING:
+    from .tools.bootlint import BootlintReport
 
 __all__ = ["DEFAULT_PROMPTS", "UBoot", "parse_env", "parse_md_b"]
 
@@ -231,6 +235,23 @@ class UBoot:
         if boot:
             self.boot()
         return value
+
+    def audit_env(
+        self, env: dict[str, str] | None = None, min_severity: str | None = None
+    ) -> BootlintReport:
+        """Audit the environment with ``bootlint`` (reads it with :meth:`printenv` if needed).
+
+        The env is written to a temporary ``key=value`` file and passed as ``--type env``.
+        """
+        import tempfile
+
+        from .tools import bootlint
+
+        data = env if env is not None else self.printenv()
+        with tempfile.TemporaryDirectory(prefix="hwn-env-") as tmp:
+            path = Path(tmp) / "uboot-env.txt"
+            path.write_text("".join(f"{k}={v}\n" for k, v in sorted(data.items())))
+            return bootlint.audit(path, type="env", min_severity=min_severity)
 
     def boot(self, cmd: str = "boot") -> None:
         """Start booting (does not wait for a prompt)."""

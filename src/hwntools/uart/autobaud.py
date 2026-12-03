@@ -7,24 +7,24 @@ Example::
     print(best.baud, best.score)
 
 For logic-analyzer captures (instead of a live port) the external ``baudhound`` tool is far
-more accurate; :func:`baudhound` runs it when it is on PATH.
+more accurate; :func:`autobaud_from_capture` runs it when it is installed.
 """
 
 from __future__ import annotations
 
-import json
-import shutil
-import subprocess
+import os
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from ..exceptions import HwnError, ToolNotFoundError
 from ..log import log
 from ..tubes.tube import Tube
 
-__all__ = ["COMMON_BAUDS", "BaudResult", "autobaud", "baudhound", "score_output"]
+if TYPE_CHECKING:
+    from ..tools.baudhound import UartResult
+
+__all__ = ["COMMON_BAUDS", "BaudResult", "autobaud", "autobaud_from_capture", "score_output"]
 
 #: Rates seen on embedded consoles, most common first.
 COMMON_BAUDS: tuple[int, ...] = (
@@ -148,25 +148,17 @@ def autobaud(
     return results
 
 
-def baudhound(capture: str, *args: str, exe: str = "baudhound", timeout: float = 300.0) -> Any:
-    """Run the external ``baudhound`` analyzer on a logic-analyzer capture.
+def autobaud_from_capture(
+    capture: str | os.PathLike[str], samplerate: str | int | None = None, **kwargs: Any
+) -> UartResult | None:
+    """Detect the UART settings in a logic-analyzer capture using ``baudhound``.
 
-    Returns the parsed ``--json`` result. Raises :class:`ToolNotFoundError` when the tool is
-    not installed.
+    Returns the most likely target-TX channel's :class:`~hwntools.tools.baudhound.UartResult`
+    (``.baudrate``, ``.framing``, ``.inverted``...) or ``None`` if no UART was found. Use
+    :func:`hwntools.tools.baudhound.analyze` for the full report.
     """
-    path = shutil.which(exe)
-    if path is None:
-        raise ToolNotFoundError(f"{exe!r} not found on PATH")
-    proc = subprocess.run(
-        [path, capture, "--json", *args],
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False,
-    )
-    if proc.returncode != 0:
-        raise HwnError(f"baudhound failed ({proc.returncode}): {proc.stderr.strip()[-300:]}")
-    try:
-        return json.loads(proc.stdout)
-    except json.JSONDecodeError as exc:
-        raise HwnError(f"baudhound returned invalid JSON: {exc}") from exc
+    from ..tools import baudhound
+
+    report = baudhound.analyze(capture, samplerate=samplerate, **kwargs)
+    best = report.best
+    return best.uart if best is not None else None

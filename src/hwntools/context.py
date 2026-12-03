@@ -67,6 +67,7 @@ class Context:
     """Process-wide settings. Use the module level :data:`context` instance."""
 
     timeout: float = 10.0
+    tool_timeout: float = 600.0
     newline: bytes = b"\n"
     arch: str = "arm"
     bits: int = 32

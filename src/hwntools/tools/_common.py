@@ -1,0 +1,192 @@
+"""Shared plumbing for the external Reflex Rust tool wrappers."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Literal
+
+from ..context import context
+from ..exceptions import HwnError, HwnTimeoutError, ToolNotFoundError
+from ..log import log
+
+__all__ = [
+    "SEVERITIES",
+    "Finding",
+    "Report",
+    "Severity",
+    "ToolError",
+    "find_tool",
+    "run_json",
+    "severity_rank",
+]
+
+Severity = Literal["info", "low", "medium", "high", "critical"]
+SEVERITIES: tuple[Severity, ...] = ("info", "low", "medium", "high", "critical")
+
+_REPO = "https://github.com/reflex-hs/{name}"
+
+
+class ToolError(HwnError):
+    """An external tool failed (bad input, I/O error, invalid output)."""
+
+    def __init__(self, message: str, returncode: int | None = None, stderr: str = "") -> None:
+        super().__init__(message)
+        self.returncode = returncode
+        self.stderr = stderr
+
+
+def severity_rank(sev: str) -> int:
+    """Position of *sev* in ``info < low < medium < high < critical`` (-1 if unknown)."""
+    try:
+        return SEVERITIES.index(sev.lower())  # type: ignore[arg-type,unused-ignore]
+    except ValueError:
+        return -1
+
+
+@dataclass(frozen=True)
+class Finding:
+    """One finding from any tool, normalised to common fields. ``raw`` keeps the original."""
+
+    tool: str
+    rule_id: str
+    severity: str
+    message: str
+    title: str = ""
+    path: str | None = None
+    line: int | None = None
+    offset: int | None = None
+    location: str | None = None
+    evidence: str | None = None
+    raw: Mapping[str, Any] = field(default_factory=dict, compare=False, repr=False)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "tool": self.tool,
+            "rule_id": self.rule_id,
+            "severity": self.severity,
+            "title": self.title,
+            "message": self.message,
+            "path": self.path,
+            "line": self.line,
+            "offset": self.offset,
+            "location": self.location,
+            "evidence": self.evidence,
+        }
+
+
+@dataclass
+class Report:
+    """Common report shape. Tool-specific subclasses add more fields."""
+
+    tool: str
+    version: str
+    findings: list[Finding]
+    raw: dict[str, Any] = field(repr=False)
+    exit_code: int = 0
+
+    def counts(self) -> dict[str, int]:
+        """Findings per severity (all five keys present)."""
+        c = Counter(f.severity for f in self.findings)
+        return {s: c.get(s, 0) for s in reversed(SEVERITIES)}
+
+    @property
+    def max_severity(self) -> str | None:
+        if not self.findings:
+            return None
+        return max(self.findings, key=lambda f: severity_rank(f.severity)).severity
+
+    def at_least(self, severity: str) -> list[Finding]:
+        """Findings at or above *severity*."""
+        floor = severity_rank(severity)
+        if floor < 0:
+            raise ValueError(f"unknown severity {severity!r}")
+        return [f for f in self.findings if severity_rank(f.severity) >= floor]
+
+
+def find_tool(name: str) -> str:
+    """Locate the *name* binary.
+
+    Order: ``$HWNTOOLS_<NAME>`` (path to the executable), ``PATH``, ``~/.cargo/bin``.
+    Raises :class:`ToolNotFoundError` with an install hint.
+    """
+    override = os.environ.get(f"HWNTOOLS_{name.upper()}")
+    if override:
+        if Path(override).is_file() and os.access(override, os.X_OK):
+            return override
+        found = shutil.which(override)
+        if found:
+            return found
+        raise ToolNotFoundError(f"HWNTOOLS_{name.upper()}={override!r} is not an executable")
+    found = shutil.which(name)
+    if found:
+        return found
+    cargo_bin = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo")) / "bin"
+    for candidate in (cargo_bin / name, cargo_bin / f"{name}.exe"):
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    raise ToolNotFoundError(
+        f"{name} is not installed. Install it with `cargo install {name}` "
+        f"(source: {_REPO.format(name=name)}) or set HWNTOOLS_{name.upper()} to its path."
+    )
+
+
+def run_json(
+    name: str,
+    args: Sequence[str],
+    ok_codes: Iterable[int] = (0, 1),
+    json_on_codes: Iterable[int] = (),
+    timeout: float | None = None,
+    cwd: str | os.PathLike[str] | None = None,
+) -> tuple[Any, int, str]:
+    """Run tool *name* with *args* and parse its JSON stdout.
+
+    *ok_codes* are exit codes that mean success (for these tools, ``1`` means "findings at or
+    above the threshold", which is not an error). *json_on_codes* are additional codes whose
+    stdout still carries a usable JSON report (e.g. per-file errors). Returns
+    ``(data, returncode, stderr)``.
+    """
+    exe = find_tool(name)
+    argv = [exe, *args]
+    log.debug("Running %s", " ".join(argv))
+    t = context.tool_timeout if timeout is None else timeout
+    try:
+        proc = subprocess.run(
+            argv,
+            capture_output=True,
+            text=True,
+            timeout=t,
+            check=False,
+            cwd=cwd,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise HwnTimeoutError(f"{name} did not finish within {t:.0f}s") from exc
+    ok = set(ok_codes)
+    usable = ok | set(json_on_codes)
+    stderr = proc.stderr.strip()
+    if proc.returncode not in usable or not proc.stdout.strip():
+        detail = stderr.splitlines()[-1] if stderr else proc.stdout.strip()[-300:]
+        raise ToolError(
+            f"{name} failed (exit {proc.returncode}): {detail}", proc.returncode, stderr
+        )
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        raise ToolError(f"{name} returned invalid JSON: {exc}", proc.returncode, stderr) from exc
+    return data, proc.returncode, stderr
+
+
+def opt_int(value: Any) -> int | None:
+    return int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def opt_str(value: Any) -> str | None:
+    return value if isinstance(value, str) else None
