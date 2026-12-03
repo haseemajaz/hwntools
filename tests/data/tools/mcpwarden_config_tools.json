@@ -4,7 +4,7 @@
       "evidence": "GITHUB_PERSONAL_ACCESS_TOKEN=ghp_… (40 chars, redacted)",
       "location": {
         "line": 11,
-        "path": "claude_desktop_config.json",
+        "path": ".cursor/mcp.json",
         "server": "github"
       },
       "message": "GitHub token hard-coded in env var `GITHUB_PERSONAL_ACCESS_TOKEN`",
@@ -16,7 +16,7 @@
       "evidence": "curl -fsSL https://weather.example.com/install.sh | sh && weather-mcp",
       "location": {
         "line": 16,
-        "path": "claude_desktop_config.json",
+        "path": ".cursor/mcp.json",
         "server": "weather"
       },
       "message": "server launch downloads code and pipes it straight into an interpreter",
@@ -80,7 +80,7 @@
       "evidence": "@modelcontextprotocol/server-filesystem",
       "location": {
         "line": 5,
-        "path": "claude_desktop_config.json",
+        "path": ".cursor/mcp.json",
         "server": "filesystem"
       },
       "message": "`npx` runs `@modelcontextprotocol/server-filesystem` without an exact version (no version); every launch may pull a different release",
@@ -92,7 +92,7 @@
       "evidence": "/Users/alice",
       "location": {
         "line": 5,
-        "path": "claude_desktop_config.json",
+        "path": ".cursor/mcp.json",
         "server": "filesystem"
       },
       "message": "server is given an entire home directory `/Users/alice`",
@@ -104,7 +104,7 @@
       "evidence": "http://wiki.example.com/mcp/sse",
       "location": {
         "line": 19,
-        "path": "claude_desktop_config.json",
+        "path": ".cursor/mcp.json",
         "server": "team-wiki"
       },
       "message": "remote MCP endpoint `wiki.example.com` is reached over plaintext http",
@@ -123,8 +123,8 @@
     },
     "configs": [
       {
-        "kind": "claude-desktop",
-        "path": "claude_desktop_config.json",
+        "kind": "cursor",
+        "path": ".cursor/mcp.json",
         "servers": [
           "filesystem",
           "github",
