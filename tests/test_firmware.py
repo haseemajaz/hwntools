@@ -278,7 +278,10 @@ if log:
     open(log, "a").write(json.dumps(["unblob"] + args) + "\n")
 root = os.path.join(out, os.path.basename(src) + "_extract")
 reports = []
-if mode == "ok":
+if mode in ("ok", "unknown"):
+    if mode == "unknown":
+        os.makedirs(root, exist_ok=True)
+        open(os.path.join(root, "0-8192.unknown"), "wb").write(open(src, "rb").read()[:8192])
     for d in ("etc", "bin"):
         os.makedirs(os.path.join(root, "squashfs-root", d), exist_ok=True)
     open(os.path.join(root, "squashfs-root", "etc", "passwd"), "w").write("root::0:0\n")
@@ -289,7 +292,7 @@ else:
                                          "__typename__": "ExtractorDependencyNotFoundReport"}]}]
 os.makedirs(os.path.dirname(report), exist_ok=True)
 json.dump([{"task": {"path": src}, "reports": reports, "subtasks": []}], open(report, "w"))
-sys.exit(0 if mode == "ok" else 1)
+sys.exit(0 if mode in ("ok", "unknown") else 1)
 """
 
 FAKE_DOCKER = r"""
@@ -367,6 +370,19 @@ def test_unblob_native_ok(fakebin: Path, tmp_path: Path) -> None:
     assert res.rootfs
     assert isinstance(res.report, list)
     assert not any(".hwntools" in str(p) for p in res.files)
+
+
+def test_unblob_unknown_chunk_postscan(
+    fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install_script(fakebin, "unblob", FAKE_UNBLOB)
+    monkeypatch.setenv("FAKE_UNBLOB_MODE", "unknown")
+    res = fw.unpack(_image(tmp_path), tmp_path / "out")
+    assert res.backend == "unblob"
+    env = [p for p in res.env_candidates if p.name.endswith("uboot-env.bin")]
+    assert env and ".unknown.hwn" in str(env[0])
+    assert not any(p.name.endswith(".unknown") for p in res.env_candidates)
+    assert any("U-Boot env (single" in w for w in res.warnings)
 
 
 def test_unblob_falls_back_to_docker(fakebin: Path, tmp_path: Path) -> None:
