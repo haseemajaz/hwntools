@@ -380,7 +380,8 @@ def test_unblob_unknown_chunk_postscan(
     res = fw.unpack(_image(tmp_path), tmp_path / "out")
     assert res.backend == "unblob"
     env = [p for p in res.env_candidates if p.name.endswith("uboot-env.bin")]
-    assert env and ".unknown.hwn" in str(env[0])
+    assert env
+    assert ".unknown.hwn" in str(env[0])
     assert not any(p.name.endswith(".unknown") for p in res.env_candidates)
     assert any("U-Boot env (single" in w for w in res.warnings)
 
