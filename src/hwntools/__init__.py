@@ -1,0 +1,66 @@
+"""hwntools: pwntools for hardware.
+
+A scripting toolkit for authorized hardware security assessments: UART consoles, U-Boot,
+Linux shells over serial, OpenOCD/JTAG, SPI flash via flashrom, firmware triage and glitch
+parameter sweeps.
+
+``from hwntools import *`` brings the common names into scope, like ``from pwn import *``::
+
+    from hwntools import *
+
+    io = serial("/dev/ttyUSB0", 115200)
+    ub = UBoot(io)
+    ub.interrupt()
+    ub.dump(0x82000000, 0x100000, out="kernel.bin")
+
+The core has no third-party dependencies; serial support needs ``hwntools[serial]``.
+"""
+
+from __future__ import annotations
+
+from . import firmware, glitch, linux_shell, openocd, sim, spiflash, uart, uboot, util
+from .__about__ import __version__
+from .context import context
+from .exceptions import HwnError, HwnTimeoutError, ParseError, SafetyError, ToolNotFoundError
+from .glitch import GlitchSweep
+from .linux_shell import LinuxShell
+from .log import log
+from .openocd import OpenOCD
+from .spiflash import Flashrom
+from .tubes import Tube, process, remote, serial, serialtube
+from .uart import autobaud
+from .uboot import UBoot
+from .util import *
+from .util import __all__ as _util_all
+
+__all__ = [
+    "Flashrom",
+    "GlitchSweep",
+    "HwnError",
+    "HwnTimeoutError",
+    "LinuxShell",
+    "OpenOCD",
+    "ParseError",
+    "SafetyError",
+    "ToolNotFoundError",
+    "Tube",
+    "UBoot",
+    "__version__",
+    "autobaud",
+    "context",
+    "firmware",
+    "glitch",
+    "linux_shell",
+    "log",
+    "openocd",
+    "process",
+    "remote",
+    "serial",
+    "serialtube",
+    "sim",
+    "spiflash",
+    "uart",
+    "uboot",
+    "util",
+    *_util_all,
+]
