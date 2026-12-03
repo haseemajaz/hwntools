@@ -1,0 +1,121 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hwntools"
+dynamic = ["version"]
+description = "pwntools for hardware: a scripting toolkit for authorized hardware security assessments (UART, U-Boot, JTAG/OpenOCD, SPI flash, firmware)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Reflex Hardware Security" }]
+keywords = [
+  "hardware-security", "iot", "embedded", "uart", "u-boot", "jtag",
+  "openocd", "flashrom", "firmware", "pentest", "pwntools",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: System :: Hardware",
+  "Topic :: Software Development :: Embedded Systems",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+serial = ["pyserial>=3.5"]
+chipwhisperer = ["chipwhisperer>=5.6"]
+all = ["pyserial>=3.5"]
+dev = [
+  "pyserial>=3.5",
+  "pytest>=8",
+  "pytest-cov>=5",
+  "pytest-timeout>=2.3",
+  "ruff>=0.6",
+  "mypy>=1.10",
+  "types-pyserial",
+  "build",
+  "twine",
+]
+
+[project.scripts]
+hwn = "hwntools.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/reflex-hs/hwntools"
+Issues = "https://github.com/reflex-hs/hwntools/issues"
+Changelog = "https://github.com/reflex-hs/hwntools/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/hwntools/__about__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hwntools"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/hwntools",
+  "tests",
+  "examples",
+  "README.md",
+  "CHANGELOG.md",
+  "LICENSE",
+  "pyproject.toml",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "C4", "PIE", "PT", "RET"]
+ignore = ["N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/hwntools/__init__.py" = ["F401", "F403"]
+"examples/*" = ["F403", "F405"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/hwntools"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["chipwhisperer", "chipwhisperer.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+timeout = 60
+markers = [
+  "posix: test needs a POSIX system (pty, /bin/sh)",
+]
+
+[tool.coverage.run]
+source = ["hwntools"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "\\.\\.\\.$",
+]
