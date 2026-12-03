@@ -14,7 +14,9 @@ posix_only = pytest.mark.skipif(
 
 
 @pytest.fixture(autouse=True)
-def _reset_context() -> Iterator[None]:
+def _reset_context(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    for name in ("FWSIFT", "BOOTLINT", "BAUDHOUND", "MCPWARDEN", "UNBLOB_DOCKER"):
+        monkeypatch.delenv(f"HWNTOOLS_{name}", raising=False)
     context.reset()
     context.timeout = 5.0
     yield

@@ -155,10 +155,15 @@ def classify_tree(outdir: Path) -> dict[str, list[Path]]:
             re.search(r"vmlinu[xz]|zimage|^image$|kernel", name) or head[:4] == b"\x27\x05\x19\x56"
         ):
             out["kernels"].append(path)
-        elif name.endswith(".config") or name.startswith("config-") or name == "ikconfig":
+        elif (
+            name.endswith(".config")
+            or name.startswith("config-")
+            or name == "ikconfig"
+            or (b"Kernel Configuration" in head[:256] and head.startswith(b"#"))
+        ):
             if b"CONFIG_" in head:
                 out["kconfigs"].append(path)
-        elif (
+        elif not name.endswith(".unknown") and (
             size <= 1024 * 1024
             and ("env" in name or (not in_rootfs and head[:4] != b"\x7fELF"))
             and (_is_env_text(head) or _is_env_bin(head))
@@ -321,6 +326,38 @@ def _binwalk(exe: str, image: Path, outdir: Path, timeout: float) -> None:
         raise HwnError(f"binwalk failed ({proc.returncode}): {(proc.stdout + proc.stderr)[-300:]}")
 
 
+_POSTSCAN_MAX = 64 * 1024 * 1024
+
+
+def _postscan(outdir: Path, limits: Limits, timeout: float) -> list[str]:
+    """Run the built-in carver over chunks the external tool left unidentified.
+
+    unblob/binwalk do not split out U-Boot environments and may leave uImage kernels,
+    DTB/FIT blobs or the kernel's embedded config inside "unknown" chunks. Results go to a
+    ``<chunk>.hwn`` directory next to the chunk, inside *outdir*.
+    """
+    notes: list[str] = []
+    found = classify_tree(outdir)
+    targets = [
+        p
+        for p in found["files"]
+        if not any(r in p.parents for r in found["rootfs"])
+        and p.stat().st_size <= _POSTSCAN_MAX
+        and not any(part.endswith(".hwn") for part in p.relative_to(outdir).parts)
+    ]
+    for chunk in targets:
+        fx = FallbackExtractor(outdir, limits, timeout=timeout)
+        sub = chunk.with_name(chunk.name + ".hwn")
+        try:
+            fx.extract(chunk.read_bytes(), sub)
+        except ExtractionLimitError as exc:
+            fx.warnings.append(f"post-scan stopped: {exc}")
+        if sub.exists() and not any(sub.iterdir()):
+            sub.rmdir()
+        notes += [f"{chunk.relative_to(outdir)}: {w}" for w in fx.warnings]
+    return notes
+
+
 def unpack(
     image: str | os.PathLike[str],
     outdir: str | os.PathLike[str] | None = None,
@@ -422,6 +459,8 @@ def unpack(
             raise HwnError(f"{name} timed out after {t:.0f}s") from exc
         break
 
+    if used in ("unblob", "unblob-docker", "binwalk"):
+        warnings += _postscan(dest, limits or Limits(), t)
     found = classify_tree(dest)
     result = UnpackResult(
         image=src,

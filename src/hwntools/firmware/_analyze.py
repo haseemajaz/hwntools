@@ -171,4 +171,17 @@ def _rebase(f: Finding, prefix: str) -> Finding:
     path = f.path or ""
     if path.startswith("/"):
         path = f"{prefix}{path}"
-    return _with_path(f, path)
+    location = None if f.location == f.path else f.location
+    return Finding(
+        f.tool,
+        f.rule_id,
+        f.severity,
+        f.message,
+        f.title,
+        path,
+        f.line,
+        f.offset,
+        location,
+        f.evidence,
+        f.raw,
+    )
