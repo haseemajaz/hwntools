@@ -87,6 +87,7 @@ ignore = ["N818"]
 [tool.ruff.lint.per-file-ignores]
 "src/hwntools/__init__.py" = ["F401", "F403"]
 "examples/*" = ["F403", "F405"]
+"tests/*" = ["PT011", "E501"]
 
 [tool.mypy]
 python_version = "3.10"

@@ -17,9 +17,8 @@ from hwntools.firmware._safe import UnsafePathError, safe_join
 from hwntools.firmware._unpack import _unblob_problems, binwalk_major
 
 from . import fwimages as img
-from .fake_tools import install_script, prepend_path, use_recording
 from .conftest import posix_only
-
+from .fake_tools import install_script, use_recording
 
 # ---------------------------------------------------------------- analysis
 
@@ -29,10 +28,13 @@ def test_entropy() -> None:
     assert fw.shannon_entropy(b"\x00" * 100) == 0.0
     assert fw.shannon_entropy(bytes(range(256))) == pytest.approx(8.0)
     blocks = fw.entropy_map(b"\x00" * 4096 + os.urandom(4096), 4096)
-    assert blocks[0].entropy == 0.0 and blocks[1].entropy > 7.0
+    assert blocks[0].entropy == 0.0
+    assert blocks[1].entropy > 7.0
     assert len(fw.entropy(b"a" * 10, 4)) == 3
     plot = fw.entropy_plot(b"\x00" * 8192 + os.urandom(8192), 4096, width=2)
-    assert len(plot) == 2 and plot[0] == " " and plot[1] in "▇█"
+    assert len(plot) == 2
+    assert plot[0] == " "
+    assert plot[1] in "▇█"
     assert fw.entropy_plot(b"") == ""
     with pytest.raises(ValueError):
         fw.entropy_map(b"x", 0)
@@ -44,7 +46,9 @@ def test_find_signatures_full_image() -> None:
     for expected in ("uimage", "fdt", "gzip", "xz", "cpio"):
         assert expected in names
     ui = next(m for m in fw.find_signatures(data) if m.name == "uimage")
-    assert "Linux-4.4.60" in ui.description and ui.size and ui.info["compression"] == "none"
+    assert "Linux-4.4.60" in ui.description
+    assert ui.size
+    assert ui.info["compression"] == "none"
     fdt_m = next(m for m in fw.find_signatures(data) if m.name == "fdt")
     assert fdt_m.size == len(img.fdt())
     only = fw.find_signatures(data, names=["fdt"])
@@ -74,7 +78,8 @@ def test_signatures_elf_squashfs_pem_lzma() -> None:
     lz = lzma.compress(b"hello" * 100, format=lzma.FORMAT_ALONE)
     found = {m.name: m for m in fw.find_signatures(elf + bytes(sq) + pem + lz)}
     assert "ARM" in found["elf"].description
-    assert found["squashfs"].size == 4096 and "v4.0" in found["squashfs"].description
+    assert found["squashfs"].size == 4096
+    assert "v4.0" in found["squashfs"].description
     assert found["pem_key"].description == "-----BEGIN RSA PRIVATE KEY-----"
     assert "lzma" in found
 
@@ -84,7 +89,8 @@ def test_carve(tmp_path: Path) -> None:
     assert fw.carve(data, 2, 3) == b"234"
     assert fw.carve(data, 8) == b"89"
     out = tmp_path / "c.bin"
-    assert fw.carve(data, 8, 5, out=out) == b"89" and out.read_bytes() == b"89"
+    assert fw.carve(data, 8, 5, out=out) == b"89"
+    assert out.read_bytes() == b"89"
     with pytest.raises(ValueError):
         fw.carve(data, 11)
 
@@ -112,7 +118,8 @@ def test_fallback_blocks_tar_slip(tmp_path: Path) -> None:
     root = tmp_path / "out" / "tar-root"
     assert (root / "ok.txt").read_bytes() == b"ok"
     assert (root / "abs.txt").read_bytes() == b"abs"  # absolute path re-rooted
-    assert not (tmp_path / "escape.txt").exists() and not Path("/tmp/through.txt").exists()
+    assert not (tmp_path / "escape.txt").exists()
+    assert not Path("/tmp/through.txt").exists()
     assert sum("unsafe member" in w for w in fx.warnings) == 2
 
 
@@ -120,8 +127,9 @@ def test_fallback_decompression_bomb(tmp_path: Path) -> None:
     bomb = gzip.compress(b"\x00" * (8 * 1024 * 1024))
     image = tmp_path / "bomb.bin"
     image.write_bytes(b"\x00" * 16 + bomb)
-    res = fw.unpack(image, tmp_path / "out", backend="python",
-                    limits=Limits(max_stream=1024 * 1024))
+    res = fw.unpack(
+        image, tmp_path / "out", backend="python", limits=Limits(max_stream=1024 * 1024)
+    )
     assert any("exceeds" in w for w in res.warnings)
     total = sum(p.stat().st_size for p in res.files)
     assert total <= 1024 * 1024
@@ -159,11 +167,15 @@ def test_unpack_python_full_image(tmp_path: Path) -> None:
     assert any(p.name.endswith("uboot-env.bin") for p in res.env_candidates)
     assert any("U-Boot env (single" in w for w in res.warnings)
     assert any("cpio: skipped unsafe" in w for w in res.warnings)
-    assert (res.outdir / f"{img.full_image().find(b'070701'):08x}.cpio-root" / "initrd" / "init").exists()
+    assert (
+        res.outdir / f"{img.full_image().find(b'070701'):08x}.cpio-root" / "initrd" / "init"
+    ).exists()
     assert any(p.name.endswith(".xz.bin") for p in res.files)
     assert "etc/" in res.tree() or "etc/" in res.tree(max_entries=1000)
     d = res.to_dict()
-    assert d["backend"] == "python" and d["rootfs"] and json.dumps(d)
+    assert d["backend"] == "python"
+    assert d["rootfs"]
+    assert json.dumps(d)
     assert res.tree(max_entries=1).endswith("...")
 
 
@@ -173,8 +185,9 @@ def test_unpack_uimage_crc_and_redundant_env(tmp_path: Path) -> None:
     bad[8] ^= 0xFF  # header CRC broken
     trunc = img.uimage(b"Z" * 100, img_type=5)[:-10]
     image = tmp_path / "u.bin"
-    image.write_bytes(good + b"\xff" * 16 + bytes(bad) + b"\xff" * 16 + img.uboot_env(0x2000, True)
-                      + trunc)
+    image.write_bytes(
+        good + b"\xff" * 16 + bytes(bad) + b"\xff" * 16 + img.uboot_env(0x2000, True) + trunc
+    )
     res = fw.unpack(image, tmp_path / "o", backend="python")
     assert any("header CRC mismatch" in w for w in res.warnings)
     assert any("truncated payload" in w for w in res.warnings)
@@ -213,20 +226,26 @@ def test_unpack_external_tools_missing(tmp_path: Path, monkeypatch: pytest.Monke
 
 
 @posix_only
-@pytest.mark.skipif(not shutil.which("mksquashfs") or not shutil.which("unsquashfs"),
-                    reason="squashfs-tools not installed")
+@pytest.mark.skipif(
+    not shutil.which("mksquashfs") or not shutil.which("unsquashfs"),
+    reason="squashfs-tools not installed",
+)
 def test_unpack_python_real_squashfs(tmp_path: Path) -> None:
     src = tmp_path / "root"
     (src / "etc").mkdir(parents=True)
     (src / "bin").mkdir()
     (src / "etc" / "passwd").write_text("root::0:0::/root:/bin/sh\n")
     sq = tmp_path / "fs.sqsh"
-    subprocess.run(["mksquashfs", str(src), str(sq), "-noappend", "-quiet", "-no-xattrs"],
-                   check=True, capture_output=True)
+    subprocess.run(
+        ["mksquashfs", str(src), str(sq), "-noappend", "-quiet", "-no-xattrs"],
+        check=True,
+        capture_output=True,
+    )
     image = tmp_path / "fw.bin"
     image.write_bytes(b"\xff" * 0x200 + sq.read_bytes())
     res = fw.unpack(image, tmp_path / "out", backend="python")
-    assert res.rootfs and (res.rootfs[0] / "etc" / "passwd").exists()
+    assert res.rootfs
+    assert (res.rootfs[0] / "etc" / "passwd").exists()
 
 
 def test_unpack_refuses_bad_outdirs(tmp_path: Path) -> None:
@@ -238,7 +257,7 @@ def test_unpack_refuses_bad_outdirs(tmp_path: Path) -> None:
     with pytest.raises(HwnError, match="not empty"):
         fw.unpack(image, busy)
     with pytest.raises(HwnError, match="must not contain"):
-        fw.unpack(image, tmp_path / "empty" / ".." )
+        fw.unpack(image, tmp_path / "empty" / "..")
     with pytest.raises(FileNotFoundError):
         fw.unpack(tmp_path / "nope.bin")
     with pytest.raises(ValueError, match="backend"):
@@ -247,7 +266,7 @@ def test_unpack_refuses_bad_outdirs(tmp_path: Path) -> None:
 
 # ---------------------------------------------------------------- external backends (fakes)
 
-FAKE_UNBLOB = r'''
+FAKE_UNBLOB = r"""
 import json, os, sys
 args = sys.argv[1:]
 out = args[args.index("-e") + 1]
@@ -271,9 +290,9 @@ else:
 os.makedirs(os.path.dirname(report), exist_ok=True)
 json.dump([{"task": {"path": src}, "reports": reports, "subtasks": []}], open(report, "w"))
 sys.exit(0 if mode == "ok" else 1)
-'''
+"""
 
-FAKE_DOCKER = r'''
+FAKE_DOCKER = r"""
 import json, os, sys
 args = sys.argv[1:]
 log = os.environ.get("FAKE_LOG")
@@ -292,9 +311,9 @@ if args[0] == "run":
     json.dump([{"task": {}, "reports": [], "subtasks": []}], open(rep, "w"))
     sys.exit(0)
 sys.exit(2)
-'''
+"""
 
-FAKE_BINWALK = r'''
+FAKE_BINWALK = r"""
 import json, os, sys
 args = sys.argv[1:]
 ver = os.environ.get("FAKE_BINWALK_VERSION", "3")
@@ -315,7 +334,7 @@ for d in ("etc", "bin"):
     os.makedirs(os.path.join(out, "_fw.bin.extracted", "squashfs-root", d), exist_ok=True)
 if os.environ.get("FAKE_BINWALK_FAIL"):
     sys.exit(3)
-'''
+"""
 
 
 @pytest.fixture
@@ -344,7 +363,8 @@ def _image(tmp_path: Path) -> Path:
 def test_unblob_native_ok(fakebin: Path, tmp_path: Path) -> None:
     install_script(fakebin, "unblob", FAKE_UNBLOB)
     res = fw.unpack(_image(tmp_path), tmp_path / "out")
-    assert res.backend == "unblob" and res.rootfs
+    assert res.backend == "unblob"
+    assert res.rootfs
     assert isinstance(res.report, list)
     assert not any(".hwntools" in str(p) for p in res.files)
 
@@ -360,7 +380,8 @@ def test_unblob_falls_back_to_docker(fakebin: Path, tmp_path: Path) -> None:
     assert res.backend == "unblob-docker"
     assert any("sasquatch" in w and "Docker" in w for w in res.warnings)
     run = next(a for a in _log(tmp_path) if a[:2] == ["docker", "run"])
-    assert "--rm" in run and run[run.index("--network") + 1] == "none"
+    assert "--rm" in run
+    assert run[run.index("--network") + 1] == "none"
     mounts = [run[i + 1] for i, a in enumerate(run) if a == "-v"]
     assert mounts[0] == f"{(tmp_path / 'in').resolve()}:/data/input:ro"
     assert mounts[1] == f"{(tmp_path / 'out').resolve()}:/data/output"
@@ -369,7 +390,9 @@ def test_unblob_falls_back_to_docker(fakebin: Path, tmp_path: Path) -> None:
     assert res.rootfs  # docker output classified
 
 
-def test_unblob_problems_without_docker_are_warnings(fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_unblob_problems_without_docker_are_warnings(
+    fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     install_script(fakebin, "unblob", FAKE_UNBLOB)
     install_script(fakebin, "docker", FAKE_DOCKER)
     monkeypatch.setenv("FAKE_UNBLOB_MODE", "sasquatch")
@@ -379,7 +402,9 @@ def test_unblob_problems_without_docker_are_warnings(fakebin: Path, tmp_path: Pa
     assert any(w.startswith("unblob: squashfs_v4_le") for w in res.warnings)
 
 
-def test_docker_first_via_env_and_explicit(fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_docker_first_via_env_and_explicit(
+    fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     install_script(fakebin, "unblob", FAKE_UNBLOB)
     install_script(fakebin, "docker", FAKE_DOCKER)
     monkeypatch.setenv("HWNTOOLS_UNBLOB_DOCKER", "1")
@@ -401,28 +426,54 @@ def test_explicit_missing_backends(fakebin: Path, tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("version", ["2", "3"])
-def test_binwalk_versions(fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str) -> None:
+def test_binwalk_versions(
+    fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str
+) -> None:
     install_script(fakebin, "binwalk", FAKE_BINWALK)
     monkeypatch.setenv("FAKE_BINWALK_VERSION", version)
     assert binwalk_major(str(fakebin / "binwalk")) == int(version)
     res = fw.unpack(_image(tmp_path), tmp_path / "out")
-    assert res.backend == "binwalk" and res.rootfs
-    call = [a for a in _log(tmp_path) if a[0] == "binwalk" and a[1] not in ("--version", "--help")][0]
+    assert res.backend == "binwalk"
+    assert res.rootfs
+    call = next(
+        a for a in _log(tmp_path) if a[0] == "binwalk" and a[1] not in ("--version", "--help")
+    )
     if version == "3":
         assert call[1:4] == ["--extract", "--matryoshka", "--directory"]
     else:
-        assert "-e" in call and "-M" in call and "-C" in call
+        assert "-e" in call
+        assert "-M" in call
+        assert "-C" in call
     monkeypatch.setenv("FAKE_BINWALK_FAIL", "1")
     with pytest.raises(HwnError, match="binwalk failed"):
         fw.unpack(_image(tmp_path), tmp_path / "out2")
 
 
 def test_unblob_problems_parser() -> None:
-    rep = [{"reports": [{"__typename__": "ChunkReport", "handler_name": "gzip",
-                         "extraction_reports": [{"severity": "ERROR", "__typename__": "X"}]}],
-            "subtasks": [{"reports": [{"__typename__": "ChunkReport", "handler_name": "ubi",
-                                       "extraction_reports": [{"severity": "ERROR",
-                                                               "__typename__": "ExtractCommandFailedReport"}]}]}]}]
+    rep = [
+        {
+            "reports": [
+                {
+                    "__typename__": "ChunkReport",
+                    "handler_name": "gzip",
+                    "extraction_reports": [{"severity": "ERROR", "__typename__": "X"}],
+                }
+            ],
+            "subtasks": [
+                {
+                    "reports": [
+                        {
+                            "__typename__": "ChunkReport",
+                            "handler_name": "ubi",
+                            "extraction_reports": [
+                                {"severity": "ERROR", "__typename__": "ExtractCommandFailedReport"}
+                            ],
+                        }
+                    ]
+                }
+            ],
+        }
+    ]
     assert _unblob_problems(rep) == ["ubi: ExtractCommandFailedReport"]
     assert _unblob_problems(None) == []
 
@@ -436,25 +487,34 @@ def test_unblob_failure(fakebin: Path, tmp_path: Path) -> None:
 # ---------------------------------------------------------------- analyze
 
 
-def test_analyze_with_fake_tools(fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_analyze_with_fake_tools(
+    fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     use_recording(monkeypatch, fakebin, "fwsift", "fwsift_findings")
     use_recording(monkeypatch, fakebin, "bootlint", "bootlint_findings")
     res = fw.analyze(_image(tmp_path), tmp_path / "out", backend="python")
-    assert res.fwsift and res.bootlint
+    assert res.fwsift
+    assert res.bootlint
     assert res.findings[0].severity == "critical"
     cred = next(f for f in res.findings if f.rule_id == "CRED-001")
-    assert cred.path and cred.path.endswith("/etc/shadow") and not cred.path.startswith("/")
+    assert cred.path
+    assert cred.path.endswith("/etc/shadow")
+    assert not cred.path.startswith("/")
     assert res.counts()["critical"] >= 1
     text = res.report(limit=3)
-    assert "rootfs:" in text and "more (use --json" in text
+    assert "rootfs:" in text
+    assert "more (use --json" in text
     d = res.to_dict()
-    assert d["summary"]["critical"] >= 1 and d["components"]
+    assert d["summary"]["critical"] >= 1
+    assert d["components"]
     calls = _log(tmp_path)
     assert any(c[0] == "BOOTLINT" and "--type" in c and "env-bin" in c for c in calls)
     assert any(c[0] == "BOOTLINT" and "--type" not in c for c in calls)
 
 
-def test_analyze_without_tools_still_unpacks(fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_analyze_without_tools_still_unpacks(
+    fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("CARGO_HOME", str(tmp_path / "nocargo"))
     res = fw.analyze(_image(tmp_path), tmp_path / "out", backend="python")
     assert res.findings == []
@@ -463,7 +523,9 @@ def test_analyze_without_tools_still_unpacks(fakebin: Path, tmp_path: Path, monk
     assert "Findings: none" in res.report()
 
 
-def test_analyze_tool_errors_become_warnings(fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_analyze_tool_errors_become_warnings(
+    fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     use_recording(monkeypatch, fakebin, "fwsift", "fwsift_clean", exit_code=2)
     use_recording(monkeypatch, fakebin, "bootlint", "bootlint_error")
     res = fw.analyze(_image(tmp_path), tmp_path / "out", backend="python")
@@ -471,7 +533,9 @@ def test_analyze_tool_errors_become_warnings(fakebin: Path, tmp_path: Path, monk
     assert any("could not analyse" in w for w in res.warnings)
 
 
-def test_firmware_scan_convenience(fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_firmware_scan_convenience(
+    fakebin: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     use_recording(monkeypatch, fakebin, "fwsift", "fwsift_clean")
     assert fw.scan(tmp_path).findings == []
 
@@ -483,7 +547,9 @@ def _docker_ready() -> bool:
     return bool(os.environ.get("HWNTOOLS_TEST_DOCKER")) and fw.docker_available()
 
 
-@pytest.mark.skipif(not _docker_ready(), reason="set HWNTOOLS_TEST_DOCKER=1 with the unblob image pulled")
+@pytest.mark.skipif(
+    not _docker_ready(), reason="set HWNTOOLS_TEST_DOCKER=1 with the unblob image pulled"
+)
 def test_real_docker_unblob_squashfs(tmp_path: Path) -> None:
     src = tmp_path / "root"
     (src / "etc").mkdir(parents=True)
@@ -493,8 +559,12 @@ def test_real_docker_unblob_squashfs(tmp_path: Path) -> None:
     indir = tmp_path / "in"
     indir.mkdir()
     sq = indir / "fs.sqsh"
-    subprocess.run(["mksquashfs", str(src), str(sq), "-noappend", "-quiet", "-no-xattrs"],
-                   check=True, capture_output=True)
+    subprocess.run(
+        ["mksquashfs", str(src), str(sq), "-noappend", "-quiet", "-no-xattrs"],
+        check=True,
+        capture_output=True,
+    )
     res = fw.unpack(sq, tmp_path / "out", backend="docker")
     assert res.backend == "unblob-docker"
-    assert res.rootfs and (res.rootfs[0] / "etc" / "passwd").exists()
+    assert res.rootfs
+    assert (res.rootfs[0] / "etc" / "passwd").exists()

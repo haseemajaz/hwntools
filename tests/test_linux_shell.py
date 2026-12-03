@@ -54,7 +54,8 @@ def test_detect_and_run(shell: tuple[FakeLinuxShell, LinuxShell]) -> None:
     assert sh.detect() == "root"
     res = sh.run("echo hello; echo world")
     assert isinstance(res, CommandResult)
-    assert res == "hello\nworld\n" and res.status == 0
+    assert res == "hello\nworld\n"
+    assert res.status == 0
     bad = sh.run("exit_code_test() { return 3; }; exit_code_test")
     assert bad.status == 3
     with pytest.raises(HwnError, match="status 1"):
@@ -89,7 +90,9 @@ def test_read_file_methods_chunked(shell: tuple[FakeLinuxShell, LinuxShell], met
     assert data == BLOB
 
 
-def test_read_file_small_and_empty(shell: tuple[FakeLinuxShell, LinuxShell], tmp_path: Path) -> None:
+def test_read_file_small_and_empty(
+    shell: tuple[FakeLinuxShell, LinuxShell], tmp_path: Path
+) -> None:
     _, sh = shell
     (tmp_path / "small.txt").write_bytes(b"hi\n")
     (tmp_path / "empty").write_bytes(b"")
@@ -135,7 +138,9 @@ def test_read_file_detects_md5_mismatch(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("method", ["base64", "printf"])
-def test_upload_roundtrip(shell: tuple[FakeLinuxShell, LinuxShell], tmp_path: Path, method: str) -> None:
+def test_upload_roundtrip(
+    shell: tuple[FakeLinuxShell, LinuxShell], tmp_path: Path, method: str
+) -> None:
     _, sh = shell
     payload = bytes(range(256)) * 3 + b"'\"\\%\n"
     dest = tmp_path / "up.bin"
@@ -144,7 +149,9 @@ def test_upload_roundtrip(shell: tuple[FakeLinuxShell, LinuxShell], tmp_path: Pa
     assert os.access(dest, os.X_OK)
 
 
-def test_upload_size_mismatch_detected(shell: tuple[FakeLinuxShell, LinuxShell], tmp_path: Path) -> None:
+def test_upload_size_mismatch_detected(
+    shell: tuple[FakeLinuxShell, LinuxShell], tmp_path: Path
+) -> None:
     _, sh = shell
     orig = sh.file_size
     sh.file_size = lambda p: orig(p) + 1  # type: ignore[method-assign]

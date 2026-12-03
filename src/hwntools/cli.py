@@ -283,7 +283,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         context.timeout = args.timeout
     try:
         return int(args.func(args))
-    except HwnError as exc:
+    except (HwnError, OSError, ValueError) as exc:
         log.failure(str(exc))
         return 2
     except KeyboardInterrupt:

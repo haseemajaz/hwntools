@@ -62,7 +62,8 @@ def test_recvuntil_timeout_keeps_buffer(tube: SimTube) -> None:
 def test_recvregex_and_contains(tube: SimTube) -> None:
     tube.send(b"x=12;y=34\n")
     m = tube.recvregex(rb"Y=(\d+)")
-    assert m is not None and m.group(1) == b"34"
+    assert m is not None
+    assert m.group(1) == b"34"
     assert tube.recvregex(b"zzz", timeout=0.05) is None
     with pytest.raises(HwnTimeoutError):
         tube.recvregex(b"zzz", timeout=0.05, strict=True)
@@ -146,7 +147,8 @@ def test_debug_logging_of_traffic(tube: SimTube, capsys: pytest.CaptureFixture[s
     tube.sendline(b"dbg")
     tube.recvline()
     err = capsys.readouterr().err
-    assert "Sent 0x4 bytes" in err and "Received" in err
+    assert "Sent 0x4 bytes" in err
+    assert "Received" in err
 
 
 # ---------------------------------------------------------------- remote

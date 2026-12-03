@@ -95,7 +95,7 @@ def test_interrupt_times_out_when_autoboot_passes() -> None:
 
 
 def test_wait_banner_timeout() -> None:
-    dev, u = make()
+    _dev, u = make()
     u.tube.clean(0.1)  # banner consumed
     with pytest.raises(HwnTimeoutError, match="banner"):
         u.interrupt(timeout=0.3, wait_banner=True)

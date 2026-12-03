@@ -56,12 +56,25 @@ def evil_tar() -> bytes:
     return buf.getvalue()
 
 
-def uimage(payload: bytes, img_type: int = 2, comp: int = 0, name: bytes = b"Linux-4.4.60") -> bytes:
+def uimage(
+    payload: bytes, img_type: int = 2, comp: int = 0, name: bytes = b"Linux-4.4.60"
+) -> bytes:
     """Legacy U-Boot image with correct header and data CRCs."""
     dcrc = zlib.crc32(payload) & 0xFFFFFFFF
     hdr = struct.pack(
-        ">7I4B32s", 0x27051956, 0, 0x5F000000, len(payload), 0x80008000, 0x80008000, dcrc,
-        5, 2, img_type, comp, name,
+        ">7I4B32s",
+        0x27051956,
+        0,
+        0x5F000000,
+        len(payload),
+        0x80008000,
+        0x80008000,
+        dcrc,
+        5,
+        2,
+        img_type,
+        comp,
+        name,
     )
     hcrc = zlib.crc32(hdr) & 0xFFFFFFFF
     return hdr[:4] + struct.pack(">I", hcrc) + hdr[8:] + payload
@@ -75,8 +88,17 @@ def fdt(strings: bytes = b"images\x00description\x00") -> bytes:
     off_strings = off_struct + len(struct_blk)
     total = off_strings + len(strings)
     hdr = struct.pack(
-        ">10I", 0xD00DFEED, total, off_struct, off_strings, off_rsv, 17, 16, 0,
-        len(strings), len(struct_blk),
+        ">10I",
+        0xD00DFEED,
+        total,
+        off_struct,
+        off_strings,
+        off_rsv,
+        17,
+        16,
+        0,
+        len(strings),
+        len(struct_blk),
     )
     return hdr + b"\x00" * 16 + struct_blk + strings
 
@@ -91,7 +113,13 @@ def uboot_env(size: int = 0x1000, redundant: bool = False) -> bytes:
 
 def kernel_with_ikconfig() -> bytes:
     cfg = b"# Linux/arm 4.4.60 Kernel Configuration\nCONFIG_STRICT_DEVMEM=n\nCONFIG_MODULES=y\n"
-    return b"Linux version 4.4.60 (gcc)\x00" + b"\x11" * 64 + b"IKCFG_ST" + gzip.compress(cfg) + b"IKCFG_ED"
+    return (
+        b"Linux version 4.4.60 (gcc)\x00"
+        + b"\x11" * 64
+        + b"IKCFG_ST"
+        + gzip.compress(cfg)
+        + b"IKCFG_ED"
+    )
 
 
 def cpio_newc(entries: list[tuple[str, int, bytes]]) -> bytes:
@@ -129,8 +157,13 @@ def full_image() -> bytes:
         pad,
         lzma.compress(b"vendor blob " * 50, format=lzma.FORMAT_XZ),
         pad,
-        cpio_newc([("initrd", 0o040755, b""), ("initrd/init", 0o100755, b"#!/bin/sh\n"),
-                   ("../cpio-escape", 0o100644, b"bad")]),
+        cpio_newc(
+            [
+                ("initrd", 0o040755, b""),
+                ("initrd/init", 0o100755, b"#!/bin/sh\n"),
+                ("../cpio-escape", 0o100644, b"bad"),
+            ]
+        ),
         pad,
     ]
     return b"".join(parts)

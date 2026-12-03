@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-FAKE_FLASHROM = r'''
+FAKE_FLASHROM = r"""
 import os, sys
 args = sys.argv[1:]
 image = os.environ["FAKE_FLASH_IMAGE"]
@@ -56,7 +56,7 @@ elif "-E" in args:
     size = os.path.getsize(image)
     open(image, "wb").write(b"\xff" * size)
     print("Erasing flash chip... done.")
-'''
+"""
 
 
 def install_script(bindir: Path, name: str, body: str) -> Path:
@@ -78,7 +78,7 @@ def prepend_path(monkeypatch: pytest.MonkeyPatch, bindir: Path) -> None:
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}")
 
 
-FAKE_JSON_TOOL = r'''
+FAKE_JSON_TOOL = r"""
 import os, sys, json, time
 name = os.path.basename(sys.argv[0]).upper().replace(".PY", "")
 log = os.environ.get("FAKE_LOG")
@@ -94,7 +94,7 @@ err = os.environ.get(f"FAKE_{name}_STDERR")
 if err:
     sys.stderr.write(err + "\n")
 sys.exit(int(os.environ.get(f"FAKE_{name}_EXIT", "0")))
-'''
+"""
 
 DATA = Path(__file__).parent / "data" / "tools"
 
@@ -108,7 +108,11 @@ def recorded_exit(case: str) -> int:
 
 
 def use_recording(
-    monkeypatch: pytest.MonkeyPatch, bindir: Path, tool: str, case: str, exit_code: int | None = None
+    monkeypatch: pytest.MonkeyPatch,
+    bindir: Path,
+    tool: str,
+    case: str,
+    exit_code: int | None = None,
 ) -> None:
     """Install fake *tool* that replays ``tests/data/tools/<case>.json``."""
     install_script(bindir, tool, FAKE_JSON_TOOL)

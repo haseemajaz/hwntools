@@ -6,7 +6,9 @@ import re
 import socket
 import threading
 
-WRAP = re.compile(r'^set _hwn_rc \[catch \{(.*)\} _hwn_res\]; set _hwn_o "\$_hwn_rc \$_hwn_res"$', re.S)
+WRAP = re.compile(
+    r'^set _hwn_rc \[catch \{(.*)\} _hwn_res\]; set _hwn_o "\$_hwn_rc \$_hwn_res"$', re.S
+)
 
 
 class FakeOpenOCD:
@@ -105,7 +107,7 @@ class FakeOpenOCD:
             step = width // 8
             data = self._mem(addr, step * count)
             vals = [int.from_bytes(data[i : i + step], "little") for i in range(0, len(data), step)]
-            return " ".join("{%d %d}" % (i, v) for i, v in enumerate(vals))
+            return " ".join(f"{{{i} {v}}}" for i, v in enumerate(vals))
         if name == "write_memory":
             addr, width = int(argv[1], 0), int(argv[2])
             vals = re.search(r"\{(.*)\}", cmd)
@@ -113,7 +115,9 @@ class FakeOpenOCD:
             step = width // 8
             off = addr - self.base
             for i, v in enumerate(vals.group(1).split()):
-                self.memory[off + i * step : off + (i + 1) * step] = int(v, 0).to_bytes(step, "little")
+                self.memory[off + i * step : off + (i + 1) * step] = int(v, 0).to_bytes(
+                    step, "little"
+                )
             return ""
         if name in ("dump_image", "load_image", "flash"):
             return f"ok {cmd}"

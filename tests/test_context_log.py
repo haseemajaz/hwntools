@@ -15,7 +15,8 @@ class TTY(io.StringIO):
 
 
 def test_context_defaults_and_arch() -> None:
-    assert context.bits == 32 and context.endian == "little"
+    assert context.bits == 32
+    assert context.endian == "little"
     context.update(arch="mips64")
     assert (context.bits, context.endian, context.word_size) == (64, "big", 8)
     with pytest.raises(ValueError, match="unknown arch"):
@@ -25,9 +26,12 @@ def test_context_defaults_and_arch() -> None:
 def test_context_local_restores() -> None:
     context.serial.baudrate = 9600
     with context.local(timeout=1, endian="big", log_level="debug") as ctx:
-        assert ctx.timeout == 1 and ctx.endian == "big" and ctx.log_level == logging.DEBUG
+        assert ctx.timeout == 1
+        assert ctx.endian == "big"
+        assert ctx.log_level == logging.DEBUG
         context.serial.baudrate = 57600
-    assert context.timeout == 5.0 and context.endian == "little"
+    assert context.timeout == 5.0
+    assert context.endian == "little"
     assert context.serial.baudrate == 9600
     assert context.log_level == logging.INFO
 
@@ -53,7 +57,9 @@ def test_logger_levels_and_symbols() -> None:
     lg.debug("hidden")
     text = buf.getvalue()
     assert "[*] hello world" in text
-    assert "[+] ok" in text and "[!] careful" in text and "[-] nope" in text
+    assert "[+] ok" in text
+    assert "[!] careful" in text
+    assert "[-] nope" in text
     assert "hidden" not in text
     context.log_level = "debug"
     lg.debug("shown")
@@ -88,7 +94,9 @@ def test_progress_plain_and_tty(monkeypatch: pytest.MonkeyPatch) -> None:
     p2.failure("broke")
     p2.success("ignored after done")
     out = tty.getvalue()
-    assert "\r\x1b[2K" in out and "broke" in out and "ignored" not in out
+    assert "\r\x1b[2K" in out
+    assert "broke" in out
+    assert "ignored" not in out
     lg2.info("colored")
     assert "\x1b[" in tty.getvalue()
 

@@ -138,7 +138,7 @@ def test_xor() -> None:
 def test_cyclic_roundtrip() -> None:
     pat = cyclic(400)
     assert pat[:16] == b"aaaabaaacaaadaaa"
-    assert len(set(pat[i : i + 4] for i in range(len(pat) - 3))) == len(pat) - 3
+    assert len({pat[i : i + 4] for i in range(len(pat) - 3)}) == len(pat) - 3
     assert cyclic_find(pat[123:127]) == 123
     assert cyclic_find(int.from_bytes(pat[44:48], "little")) == 44
     assert cyclic_find(b"AAAA") == -1
