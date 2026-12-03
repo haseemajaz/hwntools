@@ -30,6 +30,7 @@ from ..context import context
 from ..exceptions import HwnError, ToolNotFoundError
 from ..log import log
 from ._fallback import FallbackExtractor, Limits
+from ._safe import ExtractionLimitError
 
 __all__ = ["DOCKER_IMAGE", "UnpackResult", "classify_tree", "docker_available", "unpack"]
 
@@ -338,10 +339,10 @@ def unpack(
         raise FileNotFoundError(src)
     dest = Path(outdir) if outdir is not None else src.with_name(src.name + ".extracted")
     dest = dest.resolve()
-    if dest.exists() and any(dest.iterdir()):
-        raise HwnError(f"output directory {dest} is not empty")
     if dest == src.parent or dest in src.parents:
         raise HwnError("output directory must not contain the input's directory")
+    if dest.exists() and any(dest.iterdir()):
+        raise HwnError(f"output directory {dest} is not empty")
     dest.mkdir(parents=True, exist_ok=True)
     t = context.tool_timeout if timeout is None else timeout
     warnings: list[str] = []
@@ -407,7 +408,10 @@ def unpack(
             else:
                 log.info("Unpacking %s with the built-in extractor", src.name)
                 fx = FallbackExtractor(dest, limits or Limits(), timeout=t)
-                fx.extract(src.read_bytes(), dest)
+                try:
+                    fx.extract(src.read_bytes(), dest)
+                except ExtractionLimitError as exc:
+                    fx.warnings.append(f"extraction stopped: {exc}")
                 warnings += fx.warnings
                 if fx.missing_tools:
                     warnings.append(

@@ -227,6 +227,7 @@ class FallbackExtractor:
             got = self._bounded("gzip", data[ikc + 8 :])
             if got:
                 self._write(dirpath, "ikconfig.config", got[0])
+        self._uboot_envs(data, dirpath)
         covered = 0
         for m in find_signatures(data):
             if m.offset < covered:
@@ -258,6 +259,51 @@ class FallbackExtractor:
                     covered = off + used
             elif kind in _EXTERNAL:
                 covered = off + self._external(kind, data, off, m.size, dirpath)
+
+    _ENV_SIZES = (0x1000, 0x2000, 0x4000, 0x8000, 0x10000, 0x20000, 0x40000)
+
+    def _uboot_envs(self, data: bytes, dirpath: Path) -> None:
+        """Carve U-Boot environment blocks whose CRC32 checks out (4- or 5-byte header)."""
+        seen: list[tuple[int, int]] = []
+        for key in (b"bootcmd=", b"bootdelay=", b"bootargs="):
+            pos = data.find(key)
+            while pos != -1:
+                start = pos
+                # Walk back over NUL-separated printable entries; a double NUL ends the block.
+                while start > 0 and pos - start < 0x10000:
+                    prev = data[start - 1]
+                    if prev == 0 and start >= 2 and data[start - 2] == 0:
+                        break
+                    if not (0x20 <= prev < 0x7F or prev == 0):
+                        break
+                    start -= 1
+                for crc_off in range(max(0, start - 9), start + 1):
+                    if any(lo <= crc_off < hi for lo, hi in seen):
+                        continue
+                    stored = int.from_bytes(data[crc_off : crc_off + 4], "little")
+                    hit = self._env_size(data, crc_off, stored)
+                    if hit is None:
+                        continue
+                    hdr, size = hit
+                    seen.append((crc_off, crc_off + size))
+                    kind = "redundant" if hdr == 5 else "single"
+                    self._write(
+                        dirpath, f"{crc_off:08x}.uboot-env.bin", data[crc_off : crc_off + size]
+                    )
+                    self.warnings.append(
+                        f"U-Boot env ({kind}, {size:#x} bytes) found at {crc_off:#x}"
+                    )
+                    break
+                pos = data.find(key, pos + len(key))
+
+    def _env_size(self, data: bytes, crc_off: int, stored: int) -> tuple[int, int] | None:
+        for hdr in (4, 5):
+            for size in self._ENV_SIZES:
+                if crc_off + size > len(data):
+                    break
+                if crc32(data[crc_off + hdr : crc_off + size]) == stored:
+                    return hdr, size
+        return None
 
     def _recurse(self, out: bytes, sub: Path, depth: int, raw_name: str) -> None:
         sub.mkdir(parents=True, exist_ok=True)
