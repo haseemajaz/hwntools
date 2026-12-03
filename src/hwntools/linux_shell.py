@@ -103,8 +103,17 @@ class LinuxShell:
         return "unknown"
 
     def detect(self, timeout: float = 3.0) -> ShellState:
-        """Poke the console with Enter and report what kind of prompt answered."""
-        self.tube.clean(0.1)
+        """Report which prompt the console shows.
+
+        Pending output is checked first, so a fresh ``login:`` prompt is recognised without
+        sending anything (an Enter there would count as a failed login). Otherwise the console
+        is poked with Enter.
+        """
+        pending = self.tube.clean(0.1)
+        if pending:
+            state0 = self.classify(pending)
+            if state0 != "unknown":
+                return state0
         self.tube.sendline(b"")
         deadline = time.monotonic() + timeout
         seen = bytearray()
