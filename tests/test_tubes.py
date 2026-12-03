@@ -213,7 +213,12 @@ def test_remote_from_socket() -> None:
 
 
 def test_process_echo() -> None:
-    code = "import sys\nfor l in sys.stdin: print('got', l.strip(), flush=True)"
+    code = (
+        "import sys\n"
+        "for l in sys.stdin:\n"
+        "    sys.stdout.buffer.write(b'got ' + l.strip().encode() + b'\\n')\n"
+        "    sys.stdout.buffer.flush()"
+    )
     p = process([sys.executable, "-u", "-c", code], timeout=5)
     p.sendline(b"one")
     assert p.recvline() == b"got one\n"

@@ -30,8 +30,10 @@ class BaudDevice(SimDevice):
         self.sent = False
 
     def tick(self) -> None:
-        # Output starts shortly after opening, like a board that is being reset.
-        if not self.sent and time.monotonic() - self.start > 0.08:
+        # Output starts a little after opening, like a board being reset. The delay
+        # must clear autobaud's initial clean() but stay well inside sample_time,
+        # with margin for slow CI runners.
+        if not self.sent and time.monotonic() - self.start > 0.25:
             self.sent = True
             self.emit(self.data)
 
@@ -53,12 +55,12 @@ def test_autobaud_with_opener() -> None:
         return SimTube(BaudDevice(baud))
 
     res = autobaud(
-        bauds=[9600, 57600, 115200, 230400], sample_time=0.3, opener=opener, stop_score=None
+        bauds=[9600, 57600, 115200, 230400], sample_time=1.0, opener=opener, stop_score=None
     )
     assert res[0].baud == 115200
     assert res[0].sample.startswith(b"U-Boot")
     assert opened == [9600, 57600, 115200, 230400]
-    res2 = autobaud(bauds=[115200, 9600], sample_time=0.3, opener=opener, probe=None)
+    res2 = autobaud(bauds=[115200, 9600], sample_time=1.0, opener=opener, probe=None)
     assert [r.baud for r in res2] == [115200]  # stopped early
 
 
