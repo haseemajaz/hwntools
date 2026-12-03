@@ -58,6 +58,7 @@ def test_entropy_and_sigs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     assert any(d["name"] == "fdt" for d in data)
 
 
+@posix_only
 def test_fw_unpack_and_analyze(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:

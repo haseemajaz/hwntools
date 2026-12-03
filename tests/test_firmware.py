@@ -22,6 +22,9 @@ from .fake_tools import install_script, use_recording
 
 # ---------------------------------------------------------------- analysis
 
+# Fake executables and symlinks are POSIX-specific.
+pytestmark = posix_only
+
 
 def test_entropy() -> None:
     assert fw.shannon_entropy(b"") == 0.0

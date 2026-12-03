@@ -7,9 +7,13 @@ import pytest
 from hwntools import Flashrom, SafetyError, ToolNotFoundError
 from hwntools.spiflash import FlashromError, parse_flashrom_chips
 
+from .conftest import posix_only
 from .fake_tools import FAKE_FLASHROM, install_script, prepend_path
 
 IMAGE = bytes(range(256)) * 64
+
+# Fake executables and symlinks are POSIX-specific.
+pytestmark = posix_only
 
 
 @pytest.fixture

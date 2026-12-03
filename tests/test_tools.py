@@ -10,7 +10,11 @@ from hwntools import HwnTimeoutError, ToolNotFoundError, context
 from hwntools.tools import ToolError, baudhound, bootlint, find_tool, fwsift, mcpwarden
 from hwntools.tools._common import Finding, Report, severity_rank
 
+from .conftest import posix_only
 from .fake_tools import FAKE_JSON_TOOL, install_script, prepend_path, use_recording
+
+# Fake executables and symlinks are POSIX-specific.
+pytestmark = posix_only
 
 
 @pytest.fixture

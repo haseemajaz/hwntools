@@ -73,7 +73,7 @@ class SignatureMatch:
     info: dict[str, object] = field(default_factory=dict, compare=False)
 
 
-Parser = Callable[[bytes, int], "tuple[str, int | None, dict[str, object]] | None"]
+Parser = Callable[[bytes, int], tuple[str, int | None, dict[str, object]] | None]
 
 
 @dataclass(frozen=True)
