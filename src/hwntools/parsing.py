@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from ._backend import native
 from .exceptions import ParseError
 
 __all__ = ["parse_env", "parse_md_b"]
@@ -26,6 +27,9 @@ def parse_md_b(text: bytes | str, start: int, length: int) -> bytes:
     """
     if isinstance(text, str):
         text = text.encode("latin-1")
+    fast = native("parse_md_b")
+    if fast is not None:  # pragma: no cover - no native backend shipped yet
+        return bytes(fast(text, start, length))
     out = bytearray()
     expected_addr = start
     for raw in text.splitlines():
@@ -56,6 +60,9 @@ def parse_env(text: bytes | str) -> dict[str, str]:
     """Parse ``printenv`` output into a dict (ignores the trailing size line and errors)."""
     if isinstance(text, bytes):
         text = text.decode("latin-1")
+    fast = native("parse_env")
+    if fast is not None:  # pragma: no cover - no native backend shipped yet
+        return dict(fast(text))
     env: dict[str, str] = {}
     for line in text.splitlines():
         line = line.rstrip("\r")
