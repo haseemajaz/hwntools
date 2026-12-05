@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="USB-UART adapter with probe wires">
+  <title>USB-UART adapter with probe wires</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efebff"/><stop offset="1" stop-color="#c7bcf8"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M68 70 L52 78 L52 86 L68 78Z" fill="#c3bbea" stroke="#c3bbea" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M34 69 L52 78 L52 86 L34 77Z" fill="#d9d3f4" stroke="#d9d3f4" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M50 61 L68 70 L52 78 L34 69Z" fill="#f3f0ff" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M58 72.4 L50 76.4 L50 76.5 L58 72.5Z" fill="#342992"/>
+  <path d="M42 72.4 L50 76.4 L50 76.5 L42 72.5Z" fill="#4033ad"/>
+  <path d="M50 68.4 L58 72.4 L50 76.4 L42 72.4Z" fill="#4f3fc9"/>
+  <path d="M136 94 L104 110 L104 124 L136 108Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M42 79 L104 110 L104 124 L42 93Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M74 63 L136 94 L104 110 L42 79Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M76 71.8 L106 86.8 L90 94.8 L60 79.8Z" fill="#cbc1f8" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+  <ellipse cx="114" cy="92.8" rx="3.4" ry="1.7" fill="#2ee6a8"/>
+  <ellipse cx="104" cy="97.8" rx="3.4" ry="1.7" fill="#ff4d6d"/>
+  <path d="M141 104.5 L113 118.5 L113 123.5 L141 109.5Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M106 115 L113 118.5 L113 123.5 L106 120Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M134 101 L141 104.5 L113 118.5 L106 115Z" fill="#4f3fc9" stroke="#4f3fc9" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M134 104.5 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M127 108 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M120 111.5 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M113 115 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M134 95.5 C154 81.5 168 105.5 164 135.5" fill="none" stroke="#ff4d6d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="161.4" y="134.5" width="5.2" height="9" rx="1.6" fill="#4f3fc9"/>
+  <circle cx="164" cy="145" r="1.6" fill="#c9c1ee"/>
+  <path d="M127 99 C147 85 154 107 150 137" fill="none" stroke="#ff7a93" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="147.4" y="136" width="5.2" height="9" rx="1.6" fill="#4f3fc9"/>
+  <circle cx="150" cy="146.5" r="1.6" fill="#c9c1ee"/>
+  <path d="M120 102.5 C140 88.5 140 108.5 136 138.5" fill="none" stroke="#e23a5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="133.4" y="137.5" width="5.2" height="9" rx="1.6" fill="#4f3fc9"/>
+  <circle cx="136" cy="148" r="1.6" fill="#c9c1ee"/>
+  <path d="M113 106 C133 92 126 110 122 140" fill="none" stroke="#6d58f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="119.4" y="139" width="5.2" height="9" rx="1.6" fill="#4f3fc9"/>
+  <circle cx="122" cy="149.5" r="1.6" fill="#c9c1ee"/>
+</svg>

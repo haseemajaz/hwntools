@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-label="A circuit board wired through a UART adapter to a laptop">
+  <title>A circuit board wired through a UART adapter to a laptop</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-board" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ece7ff"/><stop offset="1" stop-color="#cfc5fa"/></linearGradient><linearGradient id="rx-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4ad8"/><stop offset="1" stop-color="#4433b8"/></linearGradient><linearGradient id="rx-lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efebff"/><stop offset="1" stop-color="#c7bcf8"/></linearGradient><linearGradient id="rx-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f3ff"/><stop offset="1" stop-color="#d8d0fb"/></linearGradient><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
+  <ellipse cx="370" cy="190" rx="300" ry="24" fill="#6d58f0" opacity=".06"/>
+  <path d="M246 140 L166 180 L166 186 L246 146Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M54 124 L166 180 L166 186 L54 130Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M134 84 L246 140 L166 180 L54 124Z" fill="url(#rx-board)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M136 99 L162 112 L144 121" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="136" cy="99" rx="3.1" ry="1.6" fill="#ffffff" fill-opacity=".9"/>
+  <path d="M84 125 L100 133 L120 123 L130 128" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="84" cy="125" rx="3.1" ry="1.6" fill="#ffffff" fill-opacity=".9"/>
+  <path d="M214 142 L202 136 L182 146 L170 140" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="214" cy="142" rx="3.1" ry="1.6" fill="#ffffff" fill-opacity=".9"/>
+  <path d="M154 164 L178 152 L162 144" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="154" cy="164" rx="3.1" ry="1.6" fill="#ffffff" fill-opacity=".9"/>
+  <path d="M134 154 L118 146 L130 140" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="134" cy="154" rx="3.1" ry="1.6" fill="#ffffff" fill-opacity=".9"/>
+  <ellipse cx="134" cy="92" rx="4.8" ry="2.4" fill="#b3a6f2" stroke="#ffffff" stroke-width="1.4"/>
+  <ellipse cx="230" cy="140" rx="4.8" ry="2.4" fill="#b3a6f2" stroke="#ffffff" stroke-width="1.4"/>
+  <ellipse cx="70" cy="124" rx="4.8" ry="2.4" fill="#b3a6f2" stroke="#ffffff" stroke-width="1.4"/>
+  <ellipse cx="166" cy="172" rx="4.8" ry="2.4" fill="#b3a6f2" stroke="#ffffff" stroke-width="1.4"/>
+  <path d="M184 127 L152 143 L152 149 L184 133Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M120 127 L152 143 L152 149 L120 133Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M152 111 L184 127 L152 143 L120 127Z" fill="url(#rx-chip)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="152" cy="117" rx="2.5" ry="1.3" fill="#4033ad"/>
+  <path d="M152 118.9 L168 126.9 L152 134.9 L136 126.9Z" fill="none" stroke="#8b77ff" stroke-width="1.4" stroke-opacity=".9"/>
+  <path d="M132 113 L122 118 L122 122 L132 117Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M106 110 L122 118 L122 122 L106 114Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M116 105 L132 113 L122 118 L106 110Z" fill="url(#rx-chip)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M169 152.5 L164 155 L164 158 L169 155.5Z" fill="#1fc48e"/>
+  <path d="M159 152.5 L164 155 L164 158 L159 155.5Z" fill="#2ee6a8"/>
+  <path d="M164 150 L169 152.5 L164 155 L159 152.5Z" fill="#7ff2c9"/>
+  <path d="M221 142.5 L181 162.5 L181 167.5 L221 147.5Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M174 159 L181 162.5 L181 167.5 L174 164Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M214 139 L221 142.5 L181 162.5 L174 159Z" fill="#4f3fc9" stroke="#4f3fc9" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M212.5 143.2 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M202.5 148.2 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M192.5 153.2 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M182.5 158.2 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M358 82 L330 96 L330 101 L358 87Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M323 92.5 L330 96 L330 101 L323 97.5Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M351 78.5 L358 82 L330 96 L323 92.5Z" fill="#4f3fc9" stroke="#4f3fc9" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M351 82 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M344 85.5 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M337 89 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M330 92.5 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M422 106 L390 122 L390 136 L422 120Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M328 91 L390 122 L390 136 L328 105Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M360 75 L422 106 L390 122 L328 91Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M372 88.8 L402 103.8 L386 111.8 L356 96.8Z" fill="#cbc1f8" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+  <ellipse cx="360" cy="84.8" rx="3.4" ry="1.7" fill="#2ee6a8"/>
+  <ellipse cx="350" cy="89.8" rx="3.4" ry="1.7" fill="#ff4d6d"/>
+  <path d="M432 121 L416 129 L416 137 L432 129Z" fill="#c3bbea" stroke="#c3bbea" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M398 120 L416 129 L416 137 L398 128Z" fill="#d9d3f4" stroke="#d9d3f4" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M414 112 L432 121 L416 129 L398 120Z" fill="#f3f0ff" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M424 129 C454 147 476 149 526 143" fill="none" stroke="#b3a6f2" stroke-width="6" stroke-linecap="round"/>
+  <path d="M686 140 L606 180 L606 186 L686 146Z" fill="#dcd5f7" stroke="#dcd5f7" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M494 124 L606 180 L606 186 L494 130Z" fill="#ece8fb" stroke="#ece8fb" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M574 84 L686 140 L606 180 L494 124Z" fill="url(#rx-top)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M580 100.9 L638 129.9" stroke="#dcd5f7" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M570 105.9 L628 134.9" stroke="#dcd5f7" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M560 110.9 L618 139.9" stroke="#dcd5f7" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M550 115.9 L608 144.9" stroke="#dcd5f7" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M638 137.9 L654 145.9 L626 159.9 L610 151.9Z" fill="#ece8fb"/>
+  <path d="M574 22 L494 62 L494 124 L574 84Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M488 59 L494 62 L494 124 L488 121Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M568 19 L574 22 L494 62 L488 59Z" fill="#e3ddfd" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect transform="matrix(1 -.5 0 1 498 64)" width="72" height="52" rx="3" fill="url(#rx-screen)"/>
+  <path transform="matrix(1 -.5 0 1 498 64)" d="M8 10 h30" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/>
+  <path transform="matrix(1 -.5 0 1 498 64)" d="M8 18 h46" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/>
+  <path transform="matrix(1 -.5 0 1 498 64)" d="M8 26 h22" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round"/>
+  <path transform="matrix(1 -.5 0 1 498 64)" d="M8 34 h38" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/>
+  <text transform="matrix(1 -.5 0 1 498 64)" x="8" y="46" font-family="JetBrains Mono,ui-monospace,Menlo,Consolas,monospace" font-size="9" font-weight="700" fill="#6d58f0">=&gt; _</text>
+  <path d="M212.5 132.2 C232.5 68.2 321 11 351 71" fill="none" stroke="#ff4d6d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="212.5" cy="132.2" r="2.4" fill="#ff4d6d"/>
+  <circle cx="351" cy="71" r="2.4" fill="#ff4d6d"/>
+  <path d="M202.5 137.2 C222.5 78.2 314 19.5 344 74.5" fill="none" stroke="#ff7a93" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="202.5" cy="137.2" r="2.4" fill="#ff7a93"/>
+  <circle cx="344" cy="74.5" r="2.4" fill="#ff7a93"/>
+  <path d="M192.5 142.2 C212.5 88.2 307 28 337 78" fill="none" stroke="#e23a5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="192.5" cy="142.2" r="2.4" fill="#e23a5c"/>
+  <circle cx="337" cy="78" r="2.4" fill="#e23a5c"/>
+  <path d="M182.5 147.2 C202.5 98.2 300 36.5 330 81.5" fill="none" stroke="#6d58f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="182.5" cy="147.2" r="2.4" fill="#6d58f0"/>
+  <circle cx="330" cy="81.5" r="2.4" fill="#6d58f0"/>
+</svg>

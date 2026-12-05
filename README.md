@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/reflex-hs/hwntools/main/docs/assets/banner.png" alt="hwntools: pwntools for hardware" width="880">
+  <img src="docs/art/hero.svg" alt="A circuit board wired through a USB-UART adapter to a laptop" width="760">
 </p>
 
 <h1 align="center">hwntools</h1>
@@ -31,15 +31,26 @@ Every hardware assessment starts the same way: find the UART, stop U-Boot, dump 
 hand, unpack it, grep for passwords. **hwntools** turns that first day into a script, with the
 same `recvuntil` / `sendline` feel as pwntools, for IoT, embedded Linux and edge-AI devices.
 
+Stop U-Boot and dump the SPI flash over the serial console, in three lines:
+
 ```python
 from hwntools import *
 
-io = serial("/dev/ttyUSB0", 115200)
-ub = UBoot(io)
-ub.interrupt()                                     # now power-cycle the target
-print(ub.printenv()["bootcmd"])
-ub.run("sf probe; sf read 0x82000000 0x0 0x1000000")
-ub.dump(0x82000000, 0x1000000, out="flash.bin")    # resumable md.b dump
+ub = UBoot(serial("/dev/ttyUSB0", 115200)); ub.interrupt()    # now power-cycle the target
+ub.run("sf probe; sf read 0x82000000 0x0 0x1000000")          # flash -> RAM
+ub.dump(0x82000000, 0x1000000, out="flash.bin")               # RAM -> file, resumable md.b dump
+```
+
+No board on your desk yet? The same calls run against the built-in simulator, in-process and
+without any extra packages:
+
+```python
+from hwntools import UBoot
+from hwntools.sim import FakeUBoot, SimTube
+
+ub = UBoot(SimTube(FakeUBoot(memory=bytes(range(256)) * 16)))
+ub.interrupt()
+print(ub.printenv()["bootcmd"], ub.dump(0x80000000, 0x1000)[:16].hex())
 ```
 
 <p align="center">
@@ -51,31 +62,31 @@ ub.dump(0x82000000, 0x1000000, out="flash.bin")    # resumable md.b dump
 <table>
   <tr>
     <td width="50%" valign="top">
-      <b>🔌 Serial consoles</b><br>
+      <img src="docs/art/uart-adapter.svg" width="96" align="right" alt=""><b>Serial consoles</b><br>
       pwntools-style tubes over serial, TCP (ser2net) and processes. Auto-detect the baud rate.
     </td>
     <td width="50%" valign="top">
-      <b>🥾 U-Boot</b><br>
+      <img src="docs/art/pcb.svg" width="96" align="right" alt=""><b>U-Boot</b><br>
       Stop autoboot, read and audit the environment, resumable <code>md.b</code> flash dumps, one-shot <code>init=/bin/sh</code>.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <b>🐚 Linux shells</b><br>
+      <img src="docs/art/router.svg" width="96" align="right" alt=""><b>Linux shells</b><br>
       Classify the prompt, log in, run commands with exit codes, pull files out and push tools in, all over UART.
     </td>
     <td valign="top">
-      <b>🧷 JTAG / SWD and SPI flash</b><br>
+      <img src="docs/art/jtag-debugger.svg" width="96" align="right" alt=""><b>JTAG / SWD and SPI flash</b><br>
       OpenOCD TCL RPC (halt, registers, memory, flash banks) and flashrom with double-read verification.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <b>📦 Firmware triage</b><br>
+      <img src="docs/art/flash-bin.svg" width="96" align="right" alt=""><b>Firmware triage</b><br>
       <code>hwn fw analyze</code>: unpack with unblob / binwalk / a safe built-in extractor, then find credentials, open shells and weak boot settings.
     </td>
     <td valign="top">
-      <b>🧪 Simulator</b><br>
+      <img src="docs/art/laptop.svg" width="96" align="right" alt=""><b>Simulator</b><br>
       A fake U-Boot and Linux shell on a real pseudo-terminal, so you can write the script before the board arrives.
     </td>
   </tr>
@@ -199,8 +210,10 @@ $ hwn sigs firmware.bin ; hwn entropy firmware.bin --plot ; hwn hexdump firmware
 
 ### Try everything without hardware
 
-`hwntools.sim` ships a fake U-Boot console and a fake Linux shell. They run in-process or on a
-real pseudo-terminal, so scripts can be developed before the board arrives:
+`hwntools.sim` ships a fake U-Boot console and a fake Linux shell. They run in-process
+(`SimTube`, as in the example at the top) or on a real pseudo-terminal, so scripts written for a
+serial port can be developed before the board arrives. `PtyBridge` goes through `serial()`, so it
+needs the `serial` extra:
 
 ```python
 from hwntools import serial, UBoot
@@ -303,6 +316,8 @@ scans your own workstation's MCP configs by accident (pass `discover=True` to al
 
 ## Safety
 
+<img src="docs/art/shield-lock.svg" width="128" align="right" alt="">
+
 **Destructive operations need an explicit opt-in.** `UBoot.saveenv()`, `Flashrom.write()`,
 `Flashrom.erase()` and `OpenOCD.flash_write_image()` raise `SafetyError`
 unless called with `force=True`. Always take and verify a full backup first (`Flashrom.read()`
@@ -355,7 +370,11 @@ Optional integration tests: `HWNTOOLS_TEST_BIN_DIRS=<dirs with the Rust binaries
 
 ## License
 
-MIT. Copyright (c) 2026 Reflex Hardware Security.
+The code is MIT licensed. Copyright (c) 2026 Reflex Hardware Security.
+
+The illustrations in [`docs/art/`](docs/art/) are not covered by the MIT license: they come from
+[Reflex Design](https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security and are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [`docs/art/LICENSE-ART.md`](docs/art/LICENSE-ART.md).
 
 <p align="center">
   <a href="https://reflex-hs.jp"><img src="https://img.shields.io/badge/built%20by-Reflex%20Hardware%20Security-5b4ddb" alt="Built by Reflex Hardware Security"></a><br>
