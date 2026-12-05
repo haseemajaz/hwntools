@@ -1,25 +1,91 @@
-# hwntools
+<p align="center">
+  <img src="https://raw.githubusercontent.com/reflex-hs/hwntools/main/docs/assets/banner.png" alt="hwntools: pwntools for hardware" width="880">
+</p>
 
-**pwntools for hardware.** A Python scripting toolkit for *authorized* hardware security
-assessments of IoT, embedded Linux and edge-AI devices: UART consoles, U-Boot, Linux shells
-over serial, JTAG via OpenOCD, SPI flash via flashrom, firmware extraction and triage, and
-fault-injection parameter sweeps.
+<h1 align="center">hwntools</h1>
+
+<p align="center">
+  <b>pwntools for hardware.</b><br>
+  UART, U-Boot, JTAG, SPI flash and firmware triage, scripted from one Python file.
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/hwntools/"><img src="https://img.shields.io/pypi/v/hwntools?color=5b4ddb&label=PyPI" alt="PyPI"></a>
+  <a href="https://pypi.org/project/hwntools/"><img src="https://img.shields.io/pypi/pyversions/hwntools?color=5b4ddb" alt="Python versions"></a>
+  <a href="https://github.com/reflex-hs/hwntools/actions/workflows/ci.yml"><img src="https://github.com/reflex-hs/hwntools/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/reflex-hs/hwntools?color=17172b" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/core-zero%20dependencies-17172b" alt="Zero dependencies">
+</p>
+
+<p align="center">
+  <a href="#install"><b>Install</b></a> ·
+  <a href="#quickstart"><b>Quickstart</b></a> ·
+  <a href="#try-everything-without-hardware"><b>Simulator</b></a> ·
+  <a href="#safety"><b>Safety</b></a> ·
+  <a href="https://reflex-hs.jp"><b>Reflex Hardware Security</b></a>
+</p>
+
+---
+
+Every hardware assessment starts the same way: find the UART, stop U-Boot, dump the flash by
+hand, unpack it, grep for passwords. **hwntools** turns that first day into a script, with the
+same `recvuntil` / `sendline` feel as pwntools, for IoT, embedded Linux and edge-AI devices.
 
 ```python
 from hwntools import *
 
 io = serial("/dev/ttyUSB0", 115200)
 ub = UBoot(io)
-ub.interrupt()                         # now power-cycle the target
+ub.interrupt()                                     # now power-cycle the target
 print(ub.printenv()["bootcmd"])
 ub.run("sf probe; sf read 0x82000000 0x0 0x1000000")
-ub.dump(0x82000000, 0x1000000, out="flash.bin")   # resumable md.b dump
+ub.dump(0x82000000, 0x1000000, out="flash.bin")    # resumable md.b dump
 ```
 
-```console
-$ hwn fw analyze firmware.bin
-```
+<p align="center">
+  <img src="https://raw.githubusercontent.com/reflex-hs/hwntools/main/docs/assets/demo.gif" alt="hwn fw analyze unpacking a firmware image and listing findings" width="820">
+</p>
 
+## What it covers
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🔌 Serial consoles</b><br>
+      pwntools-style tubes over serial, TCP (ser2net) and processes. Auto-detect the baud rate.
+    </td>
+    <td width="50%" valign="top">
+      <b>🥾 U-Boot</b><br>
+      Stop autoboot, read and audit the environment, resumable <code>md.b</code> flash dumps, one-shot <code>init=/bin/sh</code>.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <b>🐚 Linux shells</b><br>
+      Classify the prompt, log in, run commands with exit codes, pull files out and push tools in, all over UART.
+    </td>
+    <td valign="top">
+      <b>🧷 JTAG / SWD and SPI flash</b><br>
+      OpenOCD TCL RPC (halt, registers, memory, flash banks) and flashrom with double-read verification.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <b>📦 Firmware triage</b><br>
+      <code>hwn fw analyze</code>: unpack with unblob / binwalk / a safe built-in extractor, then find credentials, open shells and weak boot settings.
+    </td>
+    <td valign="top">
+      <b>🧪 Simulator</b><br>
+      A fake U-Boot and Linux shell on a real pseudo-terminal, so you can write the script before the board arrives.
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <sub><b>UART</b> → <b>U-Boot</b> → <b>flash dump</b> → <b>unpack</b> → <b>findings</b>, &nbsp;in one script or one <code>hwn</code> command.</sub>
+</p>
+
+> [!WARNING]
 > **Authorized use only.** hwntools is meant for testing devices you own or are explicitly
 > permitted to assess. Flash writes and environment changes can permanently damage
 > hardware. Read the [Safety](#safety) section before connecting anything.
@@ -148,6 +214,9 @@ with PtyBridge(FakeUBoot(memory=open("flash.bin", "rb").read())) as bridge:
 
 ## Module overview
 
+<details>
+<summary>Every module and what it does</summary>
+
 | Module | What it does |
 |---|---|
 | `hwntools.context` | log level, timeouts (`timeout`, `tool_timeout`), arch/bits/endianness, default serial settings; `with context.local(...)` |
@@ -167,7 +236,12 @@ with PtyBridge(FakeUBoot(memory=open("flash.bin", "rb").read())) as bridge:
 > simulated devices and recorded tool output so far, not real hardware. Their APIs may change
 > in minor releases until they have been validated on real targets.
 
+</details>
+
 ## Firmware extraction backends
+
+<details>
+<summary>How <code>firmware.unpack()</code> picks an extractor, and how it stays safe</summary>
 
 `firmware.unpack(image, outdir=None, backend="auto")` tries, in order:
 
@@ -188,6 +262,8 @@ extractor runs, hwntools post-scans the files it left unidentified to find U-Boo
 uImage kernels, DTBs and embedded kernel configs. The built-in extractor never writes outside
 the output directory (no `..`, no absolute paths, no writing through symlinks) and bounds every
 decompression (stream size, ratio, total size, file count, depth) against decompression bombs.
+
+</details>
 
 ## Using with the Reflex Rust tools
 
@@ -261,6 +337,9 @@ reads twice and compares).
 
 ## Development
 
+<details>
+<summary>Set up a dev environment and run the checks</summary>
+
 ```console
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
@@ -272,6 +351,13 @@ python -m build && twine check dist/*
 Optional integration tests: `HWNTOOLS_TEST_BIN_DIRS=<dirs with the Rust binaries>` and
 `HWNTOOLS_TEST_DOCKER=1` (needs the unblob Docker image and `mksquashfs`).
 
+</details>
+
 ## License
 
 MIT. Copyright (c) 2026 Reflex Hardware Security.
+
+<p align="center">
+  <a href="https://reflex-hs.jp"><img src="https://img.shields.io/badge/built%20by-Reflex%20Hardware%20Security-5b4ddb" alt="Built by Reflex Hardware Security"></a><br>
+  <sub>Hardware security assessments for robots, drones, edge AI and IoT devices. If hwntools saves you a day, a ⭐ helps others find it.</sub>
+</p>
