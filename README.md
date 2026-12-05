@@ -372,8 +372,9 @@ Optional integration tests: `HWNTOOLS_TEST_BIN_DIRS=<dirs with the Rust binaries
 
 The code is MIT licensed. Copyright (c) 2026 Reflex Hardware Security.
 
-The illustrations in [`docs/art/`](docs/art/) are not covered by the MIT license: they are
-(c) Reflex Hardware Security, all rights reserved. See [`docs/art/LICENSE-ART.md`](docs/art/LICENSE-ART.md).
+The illustrations in [`docs/art/`](docs/art/) are not covered by the MIT license: they come from
+[Reflex Design](https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security and are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [`docs/art/LICENSE-ART.md`](docs/art/LICENSE-ART.md).
 
 <p align="center">
   <a href="https://reflex-hs.jp"><img src="https://img.shields.io/badge/built%20by-Reflex%20Hardware%20Security-5b4ddb" alt="Built by Reflex Hardware Security"></a><br>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Firmware dump file (flash.bin)">
   <title>Firmware dump file (flash.bin)</title>
-  <!-- Reflex hardware parts. (c) Reflex Hardware Security. All rights reserved. -->
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
   <defs><linearGradient id="rx-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4ad8"/><stop offset="1" stop-color="#4433b8"/></linearGradient><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
   <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
   <path transform="matrix(1 .5 0 1 61 29.5)" d="M0 0 H48 L64 16 V78 H0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="2" stroke-linejoin="round"/>
@@ -19,7 +19,7 @@
   <path transform="matrix(1 .5 0 1 56 32)" d="M24 48 h10" stroke="#b3a6f2" stroke-width="3.2" stroke-linecap="round"/>
   <path transform="matrix(1 .5 0 1 56 32)" d="M38 48 h6" stroke="#b3a6f2" stroke-width="3.2" stroke-linecap="round"/>
   <rect transform="matrix(1 .5 0 1 56 32)" x="6" y="58" width="52" height="14" rx="4" fill="#6d58f0"/>
-  <text transform="matrix(1 .5 0 1 56 32)" x="32" y="68.5" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#ffffff">flash.bin</text>
+  <text transform="matrix(1 .5 0 1 56 32)" x="32" y="68.5" text-anchor="middle" font-family="JetBrains Mono,ui-monospace,Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#ffffff">flash.bin</text>
   <path d="M110 153 C110 131 136 138 122 134" fill="none" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M118.8 148.4 L114.8 150.4 L114.8 153.4 L118.8 151.4Z" fill="#c3bbea"/>
   <path d="M111.2 148.6 L114.8 150.4 L114.8 153.4 L111.2 151.6Z" fill="#d9d3f4"/>
