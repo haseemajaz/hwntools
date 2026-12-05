@@ -36,7 +36,7 @@ Stop U-Boot and dump the SPI flash over the serial console, in three lines:
 ```python
 from hwntools import *
 
-ub = UBoot(serial("/dev/ttyUSB0", 115200)); ub.interrupt()   # now power-cycle the target
+ub = UBoot(serial("/dev/ttyUSB0", 115200)); ub.interrupt()    # now power-cycle the target
 ub.run("sf probe; sf read 0x82000000 0x0 0x1000000")          # flash -> RAM
 ub.dump(0x82000000, 0x1000000, out="flash.bin")               # RAM -> file, resumable md.b dump
 ```
